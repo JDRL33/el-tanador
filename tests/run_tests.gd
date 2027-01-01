@@ -4,10 +4,9 @@ extends Node
 ##   godot --headless --path . res://tests/run_tests.tscn
 
 const TEST_SUITES: Array[String] = [
-	"res://tests/test_game_progress.gd",
 	"res://tests/test_ballistics.gd",
-	"res://tests/test_scenes.gd",
-	"res://tests/test_battle.gd",
+	"res://tests/test_story_state.gd",
+	"res://tests/test_story_scenes.gd",
 ]
 
 
@@ -30,10 +29,10 @@ func _run_all() -> int:
 
 	for suite_path in TEST_SUITES:
 		var suite_script := load(suite_path) as GDScript
-		if suite_script == null:
+		if suite_script == null or not suite_script.can_instantiate():
 			failed_suites += 1
 			tests_failed += 1
-			print("  [ERROR] No se pudo cargar %s" % suite_path)
+			print("  [ERROR] No se pudo cargar %s (revisa errores de parseo arriba)" % suite_path)
 			continue
 
 		var suite: Object = suite_script.new()
@@ -69,6 +68,10 @@ func _run_all() -> int:
 
 			# Flush deferred calls and queued frees before the next test.
 			await get_tree().process_frame
+
+	# Give queued frees and tweens a couple of frames to settle before quitting.
+	await get_tree().process_frame
+	await get_tree().process_frame
 
 	print("--------------------------------")
 	print("Pruebas: %d | Fallidas: %d | Afirmaciones: %d" % [tests_total, tests_failed, assertions_total])

@@ -66,6 +66,14 @@ static func _build_theme() -> Theme:
 	_define_label(theme, &"OverlayBodyLabel", inter_regular, 19, COLOR_TEXT_MUTED, 2)
 	_define_label(theme, &"ToastLabel", inter_semibold, 19, COLOR_CREAM, 3)
 	_define_label(theme, &"HudSmallLabel", inter_medium, 14, COLOR_TEXT_FAINT, 1)
+	_define_label(theme, &"ObjectiveLabel", inter_semibold, 17, COLOR_CREAM, 2)
+	_define_label(theme, &"CinematicSubtitleLabel", inter_medium, 22, COLOR_CREAM, 3)
+	_define_label(theme, &"TitleCardLabel", _font(FONT_CINZEL_PATH, 860), 92, COLOR_CREAM, 6)
+	_define_label(theme, &"TitleCardSubtitleLabel", _font(FONT_INTER_PATH, 600, 4), 17, COLOR_GOLD, 3)
+	_define_label(theme, &"CinematicKickerLabel", _font(FONT_INTER_PATH, 650, 4), 14, COLOR_GOLD_SOFT, 2)
+	_define_label(theme, &"PromptLabel", inter_semibold, 18, COLOR_CREAM, 2)
+	theme.set_constant("outline_size", &"PromptLabel", 6)
+	theme.set_color("font_outline_color", &"PromptLabel", Color(0.05, 0.03, 0.045, 0.9))
 
 	# Primary call-to-action.
 	_define_button(
@@ -166,6 +174,27 @@ static func _build_theme() -> Theme:
 			&"font_color": COLOR_CREAM,
 			&"font_hover_color": COLOR_GOLD_HOVER,
 			&"font_pressed_color": COLOR_GOLD,
+			&"font_focus_color": COLOR_CREAM,
+			&"font_hover_pressed_color": COLOR_GOLD_HOVER,
+			&"font_disabled_color": _with_alpha(COLOR_TEXT, 0.3),
+		}
+	)
+
+	# Round contextual interaction button (call sheep, interact, talk).
+	_define_button(
+		theme,
+		&"TouchInteractButton",
+		_font(FONT_INTER_PATH, 700),
+		14,
+		_box(Color(0.06, 0.15, 0.17, 0.86), Color(0.62, 0.9, 0.86, 0.6), 2, 999, 12, 12),
+		_box(Color(0.1, 0.24, 0.26, 0.95), Color(0.75, 0.98, 0.94, 0.9), 2, 999, 12, 12),
+		_box(Color(0.04, 0.1, 0.12, 0.95), Color(0.6, 0.86, 0.82, 0.7), 2, 999, 12, 12),
+		_box(Color(0.06, 0.1, 0.11, 0.45), Color(0.6, 0.86, 0.82, 0.15), 2, 999, 12, 12),
+		_focus_box(Color("c8fff4"), 999, 3, 2),
+		{
+			&"font_color": COLOR_CREAM,
+			&"font_hover_color": Color("d9fff7"),
+			&"font_pressed_color": COLOR_GOLD_HOVER,
 			&"font_focus_color": COLOR_CREAM,
 			&"font_hover_pressed_color": COLOR_GOLD_HOVER,
 			&"font_disabled_color": _with_alpha(COLOR_TEXT, 0.3),

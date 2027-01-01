@@ -1,41 +1,46 @@
 # El Tañador
 
-FPS bíblico en primera persona sobre David: la batalla contra Goliat en el Valle de Ela y su regreso a la vida de pastor cuidando el rebaño.
+**Modo historia en tercera persona sobre David**, contado por un narrador y ambientado en las Escrituras. Un solo relato lineal, sin selector de capítulos: empieza con David frente a Goliat en el valle de Ela, retrocede a su juventud como pastor en Belén y crecerá después hasta el trono y el ocaso del rey.
 
-Hecho con **Godot 4.8** y **GDScript**, para **Android** y con **vista previa web** en GitHub Pages. Estilo visual: cartoon semirrealista; por ahora los personajes y escenarios son blockout procedural y el pase de arte con assets CC0 llegará en el Hito 3.
+Hecho con **Godot 4.8** y **GDScript**, para **Android** y con **vista previa web** en GitHub Pages. La dirección visual es un **estilizado pictórico propio** (shaders *toon*/pintados, modelos procedurales detallados, iluminación cálida y encuadres de cine), no fotorrealismo: los recursos siguen siendo generados por código.
 
 ![Menú principal de El Tañador](docs/screenshots/menu.png)
 
-## Estado actual: Hito 1 completado — la batalla ya es jugable
+## Estado actual: Hito 2 — vertical slice jugable
 
 **Web (sin instalar nada):** <https://jdrl33.github.io/el-tanador/>
 **APK de depuración:** artifact `el-tanador-debug-apk` en [Actions](https://github.com/JDRL33/el-tanador/actions).
 
-| Batalla en escritorio | Batalla con controles táctiles |
+| Prólogo · cinemática narrada | Prólogo · combate en tercera persona |
 |---|---|
-| ![](docs/screenshots/hito-1-batalla.png) | ![](docs/screenshots/hito-1-batalla-movil.png) |
+| ![](docs/screenshots/prologo-cinematica.png) | ![](docs/screenshots/prologo-combate.png) |
 
-| Ataque telegrafiado (embestida) | Victoria y desbloqueo de La Pradera |
+| Prólogo · controles táctiles | Acto I · el rebaño y el redil |
 |---|---|
-| ![](docs/screenshots/hito-1-ataque.png) | ![](docs/screenshots/victoria.png) |
+| ![](docs/screenshots/prologo-combate-movil.png) | ![](docs/screenshots/acto1-rebano.png) |
 
-### Qué incluye el Hito 1
+| Acto I · el sello de barro y el puente | Acto I · el lobo ronda el rebaño |
+|---|---|
+| ![](docs/screenshots/acto1-sello.png) | ![](docs/screenshots/acto1-lobo.png) |
 
-- **Capítulo I jugable:** FPS en primera persona con la honda de David en el Valle de Ela.
-- **Goliat con 3 fases** según su vitalidad: *Acecho* (100–67), *Furia* (66–34) y *Desesperación* (≤ 33).
-- **Ataques telegrafiados** con indicadores en el suelo:
-  - **Pisotón / onda expansiva:** círculo naranja alrededor de Goliat.
-  - **Barrido de escudo:** golpe circular desplazado hacia delante.
-  - **Embestida:** carril naranja en la dirección en la que cargará.
-- **Punto débil en la frente:** marcado con un brillo dorado. Un impacto en la frente hace **40 de daño** y aturde a Goliat; los golpes al cuerpo hacen **15** (nunca pueden rematarlo: la vitalidad se queda en 1); el escudo desvía la piedra.
-- **Honda con carga y ayuda de puntería:** mantén pulsado para cargar y suelta para lanzar. Si mantienes al menos ~0,5 s y apuntas a la frente dentro del cono de ayuda, la piedra corrige su trayectoria hacia el punto débil. La mira se vuelve dorada cuando el disparo está asegurado.
-- **5 piedras lisas:** al agotarlas (o si fallas) puedes volver al **Arroyo**, marcado con un anillo y un haz de luz; al entrar en él recuperas las cinco.
-- **Vida, esquiva e invulnerabilidad:** David tiene 100 de vida. La esquiva (o dash) da una ventana breve de invulnerabilidad y tiene enfriamiento. Los ataques de Goliat tienen una ventana de invulnerabilidad tras recibir daño.
-- **HUD completo:** barras de vida de David y Goliat, fase, pips de piedras, objetivo, mira con anillo de carga, avisos y botón de menú.
-- **Controles táctiles:** joystick virtual, arrastre para mirar, botón HONDA (mantener/soltar) y botón ESQUIVA.
-- **Pausa, derrota y reintento:** overlay de pausa, derrota con *Reintentar* y victoria con *Ir a La Pradera* o *Volver al menú*.
-- **Victoria:** Goliat cae, se guarda el progreso, se desbloquea el Capítulo II y se muestra el overlay de victoria. *La Pradera* sigue siendo una vista previa hasta el Hito 2.
-- **Progreso persistente** en `user://progress.cfg` y botón de reinicio en el menú.
+| Acto I · la unción de Samuel | Fin de la demo |
+|---|---|
+| ![](docs/screenshots/acto1-uncion.png) | ![](docs/screenshots/fin-demo.png) |
+
+### Qué incluye el slice
+
+- **Un solo modo historia**, sin selector de capítulos:
+  - **Prólogo · El valle de Ela:** David llega al frente, cinemática de apertura narrada, combate en tercera persona contra Goliat y cinemática de victoria. Un rótulo *«Años antes»* rebobina la historia.
+  - **Acto I · La Pradera:** tutorial jugable en Belén. Llama a las tres ovejas y guíalas al redil, apunta con la honda al sello de barro para que emerjan las tablas del puente y liberar al corderito, espanta al lobo con dos hondazos esquivando su embestida, lleva al corderito al redil y recibe la unción de Samuel. Termina con el overlay **Fin de la demo**.
+- **Narrador en español** con voz pregrabada y subtítulos siempre visibles. Los textos están adaptados libremente de 1 Samuel 16–17 y nunca se menciona «la Biblia» dentro del juego; la fuente se cita solo en los créditos.
+- **Tercera persona estilo acción-aventura:** cámara orbital, movimiento relativo a la cámara, esquiva con invulnerabilidad, honda con carga y ayuda de puntería, interacción contextual.
+- **Combate contra Goliat reutilizado del Hito 1:** 3 fases (*Acecho*, *Furia*, *Desesperación*), ataques telegrafiados en el suelo (pisotón/onda expansiva, barrido de escudo y embestida), punto débil en la frente (40 de daño y aturde), cuerpo (15, nunca remata) y escudo (desvía). 5 piedras lisas y recarga en el arroyo.
+- **Puzles que alargan sin relleno:** rebaño que sigue a David y entra solo al redil; sello de barro que libera el puente de tablas; lobo que orbita, telegrafía su embestida y huye tras dos impactos.
+- **Cinemáticas dentro del motor** con barras de cine, subtítulos, rótulos de título y botón *Mantén para saltar* (o `Espacio`/mantener pulsado).
+- **Guardado automático y Continuar:** checkpoints por etapa en `user://story_save.cfg`. El menú muestra *Continuar* si hay partida y *Nueva historia* con confirmación antes de borrarla. Al continuar en la etapa final se vuelve a mostrar el overlay de fin de demo.
+- **Pausa, derrota y reintento:** overlay de pausa con *Continuar* / *Volver al menú*; si David cae, *Reintentar* recarga el último checkpoint.
+- **Interfaz táctil y de escritorio:** joystick virtual, botones HONDA, ESQUIVA y LLAMAR, y arrastre para mirar en móvil; WASD + ratón en escritorio. La interfaz se adapta y respeta zonas seguras.
+- **Audio propio:** música, ambiente y efectos generados por código (`tools/generate_audio.js`), y once líneas de narración sintetizadas con Piper (`tools/generate_narration.js`).
 
 ### Cómo se juega
 
@@ -45,8 +50,10 @@ Hecho con **Godot 4.8** y **GDScript**, para **Android** y con **vista previa we
 |---|---|
 | Moverse | Joystick de la izquierda |
 | Mirar | Arrastra el dedo por la mitad derecha de la pantalla |
-| Cargar y lanzar la honda | Mantén pulsado **HONDA** y suelta |
+| Cargar y lanzar la honda | Mantén pulsado **HONDA**, apunta y suelta |
 | Esquivar | **ESQUIVA** |
+| Llamar al rebaño / interactuar | Botón contextual **LLAMAR** |
+| Saltar cinemática | Mantén pulsado **Mantén para saltar** |
 | Pausa / volver | **MENÚ** o botón Atrás de Android |
 
 **En escritorio / navegador de escritorio**
@@ -57,9 +64,14 @@ Hecho con **Godot 4.8** y **GDScript**, para **Android** y con **vista previa we
 | Mirar | Ratón (haz clic en la escena para capturarlo) |
 | Cargar y lanzar la honda | Mantén el clic izquierdo o `Espacio` y suelta |
 | Esquivar | `Shift` o clic derecho |
+| Llamar al rebaño / interactuar | `E` |
+| Saltar cinemática | Mantén `Espacio` o pulsa el botón en pantalla |
 | Pausa | `Esc` o botón **MENÚ** |
 
-**Reglas rápidas:** apunta a la frente de Goliat, carga la honda y suelta. Si te quedas sin piedras, corre al **Arroyo**. Los círculos y carriles naranjas indican dónde va a golpear: sal de ellos o usa la esquiva justo antes del impacto. Cuando Goliat quede por debajo de 66 y de 33 de vitalidad cambiará de fase y atacará más rápido.
+**Reglas rápidas**
+
+- **Prólogo:** apunta a la frente de Goliat, mantén cargada la honda y suelta. Si el punto débil brilla dentro del cono de ayuda, la piedra corrige su trayectoria. Los círculos y carriles naranjas indican dónde va a golpear: sal de ellos o usa la esquiva justo antes del impacto. Si te quedas sin piedras, vuelve al **Arroyo** para recargar las cinco.
+- **Acto I:** acércate a las ovejas y pulsa **LLAMAR**; te seguirán hasta el redil. Desde la orilla, apunta al sello de barro y lanza para liberar el puente. Cuando aparezca el lobo, esquiva su embestida (el círculo naranja marca dónde caerá) y aciértale dos veces. Luego llama al corderito y llévalo al redil.
 
 ## Probar sin instalar nada (web)
 
@@ -88,17 +100,17 @@ El APK de depuración se firma con `ci/debug.keystore`, una clave **solo para de
 Requisitos: [Godot 4.8 estable](https://godotengine.org/download/archive/) (el proyecto no usa C#/.NET).
 
 ```bash
-# 1. Importar recursos (la primera vez)
+# 1. Importar recursos (la primera vez; también importa los WAV de audio/)
 godot --headless --path . --import
 
 # 2. Abrir el editor y pulsar F5, o ejecutar directamente:
 godot --path .
 
-# 3. Tests unitarios headless (lógica, balística, Goliat, HUD y escenas)
+# 3. Tests unitarios headless (balística, guardado, escenas, narración)
 godot --headless --path . res://tests/run_tests.tscn
 
 # 4. Test de navegación de extremo a extremo
-#    Menú → batalla → victoria → La Pradera → Menú
+#    Menú → Prólogo → Acto I → unción → Fin de demo → Menú → Continuar → Menú
 godot --headless --path . res://tests/flow_test.tscn
 ```
 
@@ -107,12 +119,20 @@ En Windows, usa `Godot_v4.8-stable_win64_console.exe` si quieres ver la salida d
 **Trucos de desarrollo:**
 
 ```bash
-# Forzar el HUD táctil en escritorio para revisar la interfaz móvil
-godot --path . res://scenes/game/valley_of_elah.tscn -- --touch-ui
+# Forzar la interfaz táctil en escritorio (escritorio → móvil)
+godot --path . res://scenes/story/act1_pasture.tscn -- --touch-ui
 
-# Arrancar la batalla sin capturar el ratón (útil para capturas o pruebas)
-godot --path . res://scenes/game/valley_of_elah.tscn -- --no-pointer-capture
+# Arrancar sin capturar el ratón (útil para capturas o pruebas)
+godot --path . res://scenes/story/prologue.tscn -- --no-pointer-capture
+
+# Regenerar música, ambiente y efectos (Node.js 18+; sin dependencias)
+node tools/generate_audio.js
+
+# Regenerar la narración (requiere Piper y el modelo es_MX-claude-high, no incluidos en el repo)
+node tools/generate_narration.js /ruta/a/piper.exe /ruta/a/es_MX-claude-high.onnx audio/narration
 ```
+
+Si cambias los textos narrados, actualiza también las duraciones de `OPENING_LINES`, `VICTORY_LINES` y `ANOINTING_LINES`: el test `test_narrator_lines_have_voice_audio` comprueba que cada línea tenga su WAV y que dure al menos lo que la voz.
 
 ## GitHub Actions
 
@@ -173,31 +193,44 @@ El job `android-release` fija `versionName` y `versionCode` a partir del tag y d
 ## Estructura del proyecto
 
 ```text
-project.godot              Configuración de Godot (GL Compatibility, escena principal, autoloads)
-export_presets.cfg         Presets Web y Android (APK, arm64-v8a)
-icon.svg / assets/         Icono y fuentes OFL (Cinzel e Inter)
+project.godot                Configuración de Godot (GL Compatibility, escena principal, autoloads)
+export_presets.cfg           Presets Web y Android (APK, arm64-v8a)
+icon.svg / assets/           Icono y fuentes OFL (Cinzel e Inter)
+audio/
+  music/ ambient/ sfx/       Audio generado por tools/generate_audio.js
+  narration/                 Once líneas de narración (Piper es_MX-claude-high)
 autoload/
-  game_state.gd            Estado global + guardado en user://progress.cfg
-  scene_router.gd          Cambio de escena con fundido y protección de capítulos bloqueados
+  story_state.gd             Estado de la historia, checkpoints y guardado en user://story_save.cfg
+  scene_router.gd            Menú ↔ Prólogo ↔ Acto I con fundidos y reinicio de escena
+  audio_manager.gd           Música, ambiente, SFX y narración
 scenes/
-  ui/main_menu.tscn        Menú principal
-  game/valley_of_elah.tscn Batalla jugable del Capítulo I
-  game/pasture.tscn        Vista previa de La Pradera (Capítulo II, Hito 2)
+  ui/main_menu.tscn          Menú principal (Continuar / Nueva historia / Créditos)
+  story/prologue.tscn        Prólogo jugable en tercera persona
+  story/act1_pasture.tscn    Acto I · La Pradera
 scripts/
-  core/game_progress.gd    Lógica pura de desbloqueo y progreso
-  core/ballistics.gd       Balística, conos de puntería y carriles (testeable)
-  game/battle.gd           Orquestador de la batalla: piedras, daño, pausa, victoria/derrota
-  game/player_controller.gd Controlador FPS, honda, esquiva y viewmodel
-  game/goliath.gd          Modelo blockout + IA de 3 fases y ataques
-  game/battle_arena.gd     Valle de Ela: entorno, rocas, campamento y arroyo
-  game/blockout_kit.gd     Ayudantes de mallas y materiales procedurales
-  game/pasture_preview.gd  Diorama de La Pradera (Hito 0, pendiente de sustituir en Hito 2)
-  ui/                      Tema, HUD de batalla, joystick, mira, barras, fondo e ilustración del menú
-shaders/menu_backdrop.gdshader  Atardecer procedural del menú
-tests/                     Runner headless, tests unitarios y test de flujo
-ci/debug.keystore          Clave de depuración estable para los APK debug
-.github/                   Workflow de CI y acción compuesta que instala Godot
-docs/screenshots/          Capturas reales del juego
+  core/ballistics.gd         Balística, conos de puntería y carriles (testeable)
+  core/cinematic_director.gd Cámara de cinemáticas, subtítulos, voz y salto
+  game/third_person_player.gd Controlador en tercera persona, cámara, honda y esquiva
+  game/david_model.gd        Modelo estilizado de David con poses (correr, cargar, arrodillarse)
+  game/goliath.gd            Modelo estilizado + IA de 3 fases y ataques
+  game/battle_arena.gd       Valle de Ela: entorno, rocas, campamento y arroyo
+  game/samuel_model.gd       Modelo de Samuel con cuerno de aceite
+  game/sheep.gd / wolf.gd    Rebaño, corderito y lobo
+  game/blockout_kit.gd       Mallas y materiales procedurales (incluye toon, agua y unshaded)
+  story/prologue.gd          Lógica del Prólogo: cinemáticas, combate, victoria y transición
+  story/pasture_act.gd       Lógica del Acto I: etapas 0–4, puzles, lobo y unción
+  ui/                        Tema, HUD de historia, joystick, mira, barras e ilustración del menú
+shaders/
+  stylized.gdshader          Shader toon/pictórico para personajes y entorno
+  water.gdshader             Agua animada del arroyo
+  menu_backdrop.gdshader     Atardecer procedural del menú
+tools/
+  generate_audio.js          Sintetizador de música, ambiente y SFX (Node.js)
+  generate_narration.js      Genera la narración con Piper (requiere binario y modelo externos)
+tests/                       Runner headless, 3 suites unitarias y test de flujo
+ci/debug.keystore            Clave de depuración estable para los APK debug
+.github/                     Workflow de CI y acción compuesta que instala Godot
+docs/screenshots/            Capturas reales del juego
 ```
 
 ## Hoja de ruta
@@ -205,23 +238,25 @@ docs/screenshots/          Capturas reales del juego
 | Hito | Contenido | Estado |
 |---|---|---|
 | **0. Base y CI** | Menú, navegación, guardado, previews 3D, Pages, APK de depuración y release firmado | Completado |
-| **1. Batalla jugable** | FPS con honda y carga, 5 piedras + arroyo, Goliat con 3 fases, ataques telegrafiados, HUD táctil/escritorio, pausa, derrota, reintento y victoria | Completado |
-| **2. Epílogo y bucle completo** | Transición de victoria a La Pradera jugable, rebaño, lobo, final y selector de capítulos definitivo | Siguiente |
-| **3. Pase visual y sonoro** | Assets CC0, animaciones, shaders, VFX, música y SFX; rendimiento en gama media | Planificado |
-| **4. Release Android** | Versión `v0.1.0` firmada, QA en dispositivo y checklist de instalación | Planificado |
+| **1. Batalla jugable** | FPS con honda y carga, 5 piedras + arroyo, Goliat con 3 fases, ataques telegrafiados, HUD táctil/escritorio, pausa, derrota y victoria | Completado |
+| **2. Modo historia (vertical slice)** | Prólogo en tercera persona vs Goliat, rebobinado a Belén, Acto I jugable con rebaño, sello/puente, lobo, unción de Samuel, narrador, guardado/Continuar y Fin de demo | Completado |
+| **3. Actos II–III** | El Músico (Saúl y la corte) y El Campeón (David y Goliat como campeón de Israel), con nuevos puzles y cinemáticas | Siguiente |
+| **4. Actos IV–VI** | El Fugitivo, El Rey, El Ocaso; mecánicas de lira/música, sigilo, pesos, cerraduras y exploración | Planificado |
+| **5. Pase visual y sonoro final** | Más variedad de modelos, animaciones, VFX, texturas y música; rendimiento en gama media | Planificado |
+| **6. Release Android** | Versión `v0.1.0` firmada, QA en dispositivo y checklist de instalación | Planificado |
 
 **Fuera de alcance por ahora:** iOS, AAB/Play Store, multijugador, mundo abierto y compilación de plantillas propias de Godot.
 
-## Limitaciones conocidas del Hito 1
+## Limitaciones conocidas del Hito 2
 
-- **Sin audio todavía.** Los SFX y la música entran en el Hito 3.
-- **Arte blockout:** David, Goliat y el valle están hechos con primitivas y materiales procedurales; el pase de modelos/animaciones/texturas CC0 llega en el Hito 3.
-- **La Pradera sigue siendo una vista previa** con botones para volver al menú o ir a la batalla; el epílogo jugable llega en el Hito 2.
+- **Vertical slice:** solo están jugables el Prólogo y el Acto I. El Acto II se anuncia en el overlay final.
+- **Arte procedural estilizado:** personajes y escenarios están hechos con primitivas y shaders propios; la lectura es *toon*/pintada, no fotorrealista. No hay todavía modelos esculpidos, animaciones por esqueleto ni texturas pintadas a mano.
+- **Narración solo en español (México):** voz sintética de Piper; las líneas se generaron sin ajuste de pronunciación bíblica (algunos nombres pueden sonar castellanizados).
 - **Web en un solo hilo:** puede ir más lento que el APK nativo; sirve para iterar jugabilidad y UI, no para medir rendimiento final.
-- **Primera carga web pesada** (~32 MB de WebAssembly sin comprimir): en redes lentas puede tardar unos segundos.
+- **Primera carga web pesada:** ~32 MB de WebAssembly sin comprimir más los recursos de audio; en redes lentas puede tardar unos segundos.
 - **APK de release:** el workflow está listo, pero los secretos de firma aún no están configurados; hasta entonces solo se genera el APK de depuración.
-- **Sin guardado de la batalla en curso:** si sales a mitad de una batalla, al volver empiezas desde el principio (solo se guardan capítulos completados).
+- **WAV sin comprimir:** el audio incluido pesa ~10 MB (6 MB de música/ambiente/SFX y 4 MB de narración); se puede convertir a Ogg/MP3 en un pase posterior.
 
 ## Créditos y licencias
 
-Ver [CREDITS.md](CREDITS.md). Las fuentes incluidas (Cinzel e Inter) se distribuyen bajo SIL Open Font License 1.1; sus textos de licencia están en `assets/fonts/`.
+Ver [CREDITS.md](CREDITS.md). Las fuentes incluidas (Cinzel e Inter) se distribuyen bajo SIL Open Font License 1.1; sus textos de licencia están en `assets/fonts/`. Los textos narrativos están adaptados de 1 Samuel (Reina-Valera 1909, dominio público).

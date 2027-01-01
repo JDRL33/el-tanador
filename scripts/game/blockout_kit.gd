@@ -5,6 +5,40 @@ extends RefCounted
 ## placeholders validate rendering, lighting and scene flow on web and Android;
 ## real level assets replace them in later milestones.
 
+const STYLIZED_SHADER := preload("res://shaders/stylized.gdshader")
+const WATER_SHADER := preload("res://shaders/water.gdshader")
+
+
+## Stylized painted material used by characters and hero props.
+static func toon(color: Color, overrides: Dictionary = {}) -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.shader = STYLIZED_SHADER
+	mat.set_shader_parameter("albedo_color", color)
+	for key in overrides.keys():
+		mat.set_shader_parameter(String(key), overrides[key])
+	return mat
+
+
+static func water(params: Dictionary = {}) -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.shader = WATER_SHADER
+	mat.set_shader_parameter("alpha", 1.0)
+	for key in params.keys():
+		mat.set_shader_parameter(String(key), params[key])
+	return mat
+
+
+## Flat unshaded transparent material for rings, beacons and telegraphs.
+static func unshaded(color: Color, alpha: float = 1.0, double_sided: bool = true) -> StandardMaterial3D:
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.albedo_color = Color(color.r, color.g, color.b, alpha)
+	if double_sided:
+		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	return mat
+
+
 static func material(color: Color, roughness: float = 0.9, metallic: float = 0.0, emission_color: Color = Color(0, 0, 0, 0), emission_energy: float = 0.0, double_sided: bool = false) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = color

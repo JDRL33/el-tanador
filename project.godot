@@ -24,8 +24,9 @@ config/quit_on_go_back=false
 
 [autoload]
 
-GameState="*res://autoload/game_state.gd"
+StoryState="*res://autoload/story_state.gd"
 SceneRouter="*res://autoload/scene_router.gd"
+Audio="*res://autoload/audio_manager.gd"
 
 [display]
 

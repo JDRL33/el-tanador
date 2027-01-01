@@ -1,25 +1,19 @@
 extends CanvasLayer
 
-## Central scene router with a short fade transition. Lives as an autoload so
-## the fade overlay survives scene changes.
+## Central scene router for the linear story mode with a short fade transition.
 
 const SCENE_MENU: StringName = &"menu"
-const SCENE_BATTLE: StringName = &"battle"
-const SCENE_PASTURE: StringName = &"pasture"
+const SCENE_PROLOGUE: StringName = &"prologue"
+const SCENE_ACT1: StringName = &"act1"
 
 const SCENE_PATHS: Dictionary = {
 	SCENE_MENU: "res://scenes/ui/main_menu.tscn",
-	SCENE_BATTLE: "res://scenes/game/valley_of_elah.tscn",
-	SCENE_PASTURE: "res://scenes/game/pasture.tscn",
+	SCENE_PROLOGUE: "res://scenes/story/prologue.tscn",
+	SCENE_ACT1: "res://scenes/story/act1_pasture.tscn",
 }
 
-const CHAPTER_TO_SCENE: Dictionary = {
-	GameProgress.CHAPTER_BATTLE: SCENE_BATTLE,
-	GameProgress.CHAPTER_PASTURE: SCENE_PASTURE,
-}
-
-const FADE_SECONDS := 0.2
-const FADE_COLOR := Color("130b10")
+const FADE_SECONDS := 0.35
+const FADE_COLOR := Color("0b0709")
 
 var _fade: ColorRect
 var _is_transitioning := false
@@ -28,7 +22,6 @@ var _is_transitioning := false
 func _ready() -> void:
 	layer = 100
 	process_mode = Node.PROCESS_MODE_ALWAYS
-
 	_fade = ColorRect.new()
 	_fade.name = "FadeOverlay"
 	_fade.color = FADE_COLOR
@@ -47,34 +40,57 @@ func get_scene_path(scene_key: StringName) -> String:
 	return String(SCENE_PATHS.get(scene_key, ""))
 
 
-func get_chapter_scene_key(chapter: String) -> StringName:
-	return CHAPTER_TO_SCENE.get(chapter, &"")
-
-
 func go_to_menu() -> void:
 	_transition_to(SCENE_MENU)
 
 
-## Starts a chapter if it is unlocked. Does nothing for locked chapters.
-func start_chapter(chapter: String) -> void:
-	if not GameState.progress.is_unlocked(chapter):
-		return
+func go_to_prologue() -> void:
+	_transition_to(SCENE_PROLOGUE)
 
-	var scene_key := get_chapter_scene_key(chapter)
-	if scene_key == &"":
-		push_warning("SceneRouter: chapter '%s' has no scene." % chapter)
-		return
 
+func go_to_act1() -> void:
+	_transition_to(SCENE_ACT1)
+
+
+func go_to(scene_key: StringName) -> void:
 	_transition_to(scene_key)
+
+
+## Starts a fresh story file and jumps to the cold open against Goliath.
+func start_new_story() -> void:
+	StoryState.start_new_game()
+	_transition_to(SCENE_PROLOGUE)
+
+
+## Loads the last checkpoint and routes to the scene that owns it.
+func continue_story() -> void:
+	if not StoryState.load_game() or not StoryState.has_save:
+		return
+	_transition_to(StoryState.scene_key)
+
+
+## Reloads the current scene (used by "Reintentar" after defeat).
+func restart_current_scene() -> void:
+	if _is_transitioning:
+		return
+	var current_path := ""
+	var scene := get_tree().current_scene
+	if scene != null and scene.scene_file_path != "":
+		current_path = scene.scene_file_path
+	for key in SCENE_PATHS.keys():
+		if String(SCENE_PATHS[key]) == current_path:
+			_transition_to(key)
+			return
+	if StoryState.has_save:
+		_transition_to(StoryState.scene_key)
 
 
 func _transition_to(scene_key: StringName) -> void:
 	if _is_transitioning:
 		return
-
 	var scene_path := get_scene_path(scene_key)
 	if scene_path.is_empty() or not ResourceLoader.exists(scene_path):
-		push_error("SceneRouter: scene '%s' does not exist." % scene_key)
+		push_error("SceneRouter: la escena '%s' no existe." % scene_key)
 		return
 
 	_is_transitioning = true
@@ -88,11 +104,10 @@ func _transition_to(scene_key: StringName) -> void:
 
 	var error := get_tree().change_scene_to_file(scene_path)
 	if error != OK:
-		push_error("SceneRouter: failed to load '%s' (error %d)." % [scene_path, error])
-		_end_transition_early()
+		push_error("SceneRouter: no se pudo cargar '%s' (%d)." % [scene_path, error])
+		_end_early()
 		return
 
-	# Let the new scene enter the tree before fading back in.
 	await get_tree().process_frame
 	await get_tree().process_frame
 
@@ -106,7 +121,7 @@ func _transition_to(scene_key: StringName) -> void:
 	_is_transitioning = false
 
 
-func _end_transition_early() -> void:
+func _end_early() -> void:
 	_fade.visible = false
 	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_fade.modulate.a = 0.0

@@ -59,7 +59,7 @@ mouse_filter = 1
 theme_override_constants/separation = 24
 
 [node name="Column" type="VBoxContainer" parent="SafeArea/Row"]
-custom_minimum_size = Vector2(530, 0)
+custom_minimum_size = Vector2(560, 0)
 layout_mode = 2
 size_flags_horizontal = 0
 size_flags_vertical = 3
@@ -89,7 +89,7 @@ mouse_filter = 2
 [node name="Subtitle" type="Label" parent="SafeArea/Row/Column"]
 layout_mode = 2
 theme_type_variation = &"SubtitleLabel"
-text = "DAVID Y GOLIAT"
+text = "LA HISTORIA DE DAVID"
 
 [node name="GapTop3" type="Control" parent="SafeArea/Row/Column"]
 custom_minimum_size = Vector2(0, 18)
@@ -113,7 +113,7 @@ custom_minimum_size = Vector2(500, 0)
 layout_mode = 2
 size_flags_horizontal = 0
 theme_type_variation = &"BodyLabel"
-text = "Cinco piedras. Un gigante. Y la certeza de que la victoria no depende de la fuerza."
+text = "Del rebaño al trono. Una vida entera contada por la voz de las Escrituras."
 autowrap_mode = 3
 
 [node name="Grow" type="Control" parent="SafeArea/Row/Column"]
@@ -122,74 +122,53 @@ layout_mode = 2
 size_flags_vertical = 3
 mouse_filter = 2
 
-[node name="Chapters" type="Label" parent="SafeArea/Row/Column"]
+[node name="ModeLabel" type="Label" parent="SafeArea/Row/Column"]
 layout_mode = 2
 theme_type_variation = &"EyebrowLabel"
-text = "CAPÍTULOS"
+text = "MODO HISTORIA"
 
 [node name="GapButtons1" type="Control" parent="SafeArea/Row/Column"]
 custom_minimum_size = Vector2(0, 10)
 layout_mode = 2
 mouse_filter = 2
 
-[node name="BattleButton" type="Button" parent="SafeArea/Row/Column"]
+[node name="ContinueButton" type="Button" parent="SafeArea/Row/Column"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(430, 68)
+custom_minimum_size = Vector2(420, 68)
 layout_mode = 2
 size_flags_horizontal = 0
 mouse_default_cursor_shape = 2
 theme_type_variation = &"PrimaryButton"
-text = "El Valle de Ela  ·  Jugar"
+text = "Continuar"
+visible = false
 
-[node name="GapBattleCaption" type="Control" parent="SafeArea/Row/Column"]
-custom_minimum_size = Vector2(0, 8)
+[node name="GapMid" type="Control" parent="SafeArea/Row/Column"]
+custom_minimum_size = Vector2(0, 14)
 layout_mode = 2
 mouse_filter = 2
 
-[node name="BattleCaption" type="Label" parent="SafeArea/Row/Column"]
-layout_mode = 2
-theme_type_variation = &"CaptionLabel"
-text = "Capítulo I  ·  La batalla contra Goliat"
-
-[node name="GapButtons2" type="Control" parent="SafeArea/Row/Column"]
-custom_minimum_size = Vector2(0, 18)
-layout_mode = 2
-mouse_filter = 2
-
-[node name="PastureButton" type="Button" parent="SafeArea/Row/Column"]
+[node name="NewStoryButton" type="Button" parent="SafeArea/Row/Column"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(430, 62)
+custom_minimum_size = Vector2(420, 64)
 layout_mode = 2
 size_flags_horizontal = 0
 mouse_default_cursor_shape = 2
-theme_type_variation = &"SecondaryButton"
-disabled = true
-text = "La Pradera  ·  Bloqueado"
+theme_type_variation = &"PrimaryButton"
+text = "Comenzar historia"
 
-[node name="GapPastureCaption" type="Control" parent="SafeArea/Row/Column"]
-custom_minimum_size = Vector2(0, 8)
-layout_mode = 2
-mouse_filter = 2
-
-[node name="PastureCaption" type="Label" parent="SafeArea/Row/Column"]
-layout_mode = 2
-theme_type_variation = &"CaptionLabel"
-text = "Capítulo II  ·  El epílogo junto al rebaño"
-
-[node name="GapReset" type="Control" parent="SafeArea/Row/Column"]
+[node name="GapCredits" type="Control" parent="SafeArea/Row/Column"]
 custom_minimum_size = Vector2(0, 10)
 layout_mode = 2
 mouse_filter = 2
 
-[node name="ResetButton" type="Button" parent="SafeArea/Row/Column"]
+[node name="CreditsButton" type="Button" parent="SafeArea/Row/Column"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(210, 38)
+custom_minimum_size = Vector2(210, 40)
 layout_mode = 2
 size_flags_horizontal = 0
 mouse_default_cursor_shape = 2
 theme_type_variation = &"GhostButton"
-text = "Reiniciar progreso"
-visible = false
+text = "Créditos y controles"
 
 [node name="GapFooter" type="Control" parent="SafeArea/Row/Column"]
 custom_minimum_size = Vector2(0, 8)
@@ -199,7 +178,7 @@ mouse_filter = 2
 [node name="Footer" type="Label" parent="SafeArea/Row/Column"]
 layout_mode = 2
 theme_type_variation = &"FooterLabel"
-text = "Prototipo  ·  Hito 1  ·  Godot 4.8"
+text = "Vertical slice  ·  Modo historia  ·  Godot 4.8"
 
 [node name="RightSpacer" type="Control" parent="SafeArea/Row"]
 layout_mode = 2

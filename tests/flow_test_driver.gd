@@ -1,12 +1,11 @@
 extends Node
 
-## End-to-end navigation check. Runs as a persistent node while real scene
-## transitions happen:
-##   Menú → El Valle de Ela → La Pradera → Menú
-## and verifies that progress is saved and the pasture unlocks.
+## End-to-end navigation test for the story mode:
+## Menú → Nueva historia → Prólogo → victoria → Acto I → anointing → Fin de demo
+## → Menú → Continuar (checkpoint del Acto I, etapa 4) → Menú.
 
-const TEST_SAVE_PATH := "user://flow_test_progress.cfg"
-const STEP_TIMEOUT_MSEC := 10000
+const TEST_SAVE_PATH := "user://flow_test_story.cfg"
+const STEP_TIMEOUT_MSEC := 12000
 
 
 func _ready() -> void:
@@ -14,8 +13,8 @@ func _ready() -> void:
 	_run.call_deferred()
 
 
-func _wait_for_scene(expected_name: String) -> bool:
-	var deadline := Time.get_ticks_msec() + STEP_TIMEOUT_MSEC
+func _wait_for_scene(expected_name: String, timeout_msec: int = STEP_TIMEOUT_MSEC) -> bool:
+	var deadline := Time.get_ticks_msec() + timeout_msec
 	while Time.get_ticks_msec() < deadline:
 		await get_tree().process_frame
 		var scene := get_tree().current_scene
@@ -24,11 +23,24 @@ func _wait_for_scene(expected_name: String) -> bool:
 	return false
 
 
+func _wait_for_overlay(scene: Node, mode: String, timeout_msec: int = 6000) -> bool:
+	var deadline := Time.get_ticks_msec() + timeout_msec
+	while Time.get_ticks_msec() < deadline:
+		await get_tree().process_frame
+		var hud := scene.get_node_or_null("StoryHud")
+		if hud != null and hud.is_overlay_visible() and hud.get_overlay_mode() == mode:
+			var button := scene.find_child("OverlayPrimaryButton", true, false) as Button
+			if button != null and button.is_visible_in_tree():
+				return true
+	return false
+
+
 func _cleanup() -> void:
 	if FileAccess.file_exists(TEST_SAVE_PATH):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SAVE_PATH))
-	GameState.save_path = GameState.DEFAULT_SAVE_PATH
-	GameState.progress.reset()
+	StoryState.save_path = StoryState.DEFAULT_SAVE_PATH
+	StoryState.persistence_enabled = true
+	StoryState.load_game()
 
 
 func _fail(message: String) -> void:
@@ -40,83 +52,83 @@ func _fail(message: String) -> void:
 func _run() -> void:
 	await get_tree().process_frame
 
-	GameState.persistence_enabled = true
-	GameState.save_path = TEST_SAVE_PATH
+	StoryState.persistence_enabled = true
+	StoryState.save_path = TEST_SAVE_PATH
 	if FileAccess.file_exists(TEST_SAVE_PATH):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SAVE_PATH))
-	GameState.progress.reset()
+	StoryState.clear_save()
 
-	# 1. Main menu: pasture starts locked.
+	# 1. Main menu without a save: only New Story is offered.
 	if not await _wait_for_scene("MainMenu"):
 		_fail("no se cargó el menú principal")
 		return
 	var menu := get_tree().current_scene
-	var battle_button := menu.get_node("%BattleButton") as Button
-	var pasture_button := menu.get_node("%PastureButton") as Button
-	if battle_button == null or pasture_button == null:
-		_fail("faltan botones de capítulo en el menú")
+	var continue_button := menu.get_node("%ContinueButton") as Button
+	var new_button := menu.get_node("%NewStoryButton") as Button
+	if continue_button == null or new_button == null:
+		_fail("faltan botones del menú")
 		return
-	if not pasture_button.disabled:
-		_fail("la pradera debería empezar bloqueada")
+	if continue_button.visible:
+		_fail("Continuar no debería verse sin partida guardada")
 		return
-
-	# 2. Playable battle chapter.
-	battle_button.pressed.emit()
-	if not await _wait_for_scene("ValleyOfElah"):
-		_fail("no se abrió El Valle de Ela")
-		return
-	var battle := get_tree().current_scene
-	if battle.get_node_or_null("Player") == null or battle.get_node_or_null("Goliath") == null or battle.get_node_or_null("BattleHud") == null:
-		_fail("la escena de batalla no construyó jugador, Goliat y HUD")
+	if new_button.text != "Comenzar historia":
+		_fail("el botón principal debería invitar a comenzar la historia")
 		return
 
-	# 3. Force a victory through the debug hook, then use the real victory overlay.
-	battle.call("debug_force_victory", true)
-	if String(battle.call("debug_state_name")) != "victory":
-		_fail("la victoria no cambió el estado de la batalla")
+	# 2. Start a new story → Prologue.
+	new_button.pressed.emit()
+	if not await _wait_for_scene("Prologue"):
+		_fail("no se abrió el Prólogo")
 		return
-	var overlay_primary := battle.find_child("OverlayPrimaryButton", true, false) as Button
-	if overlay_primary == null or not overlay_primary.is_visible_in_tree():
-		_fail("no apareció el overlay de victoria")
-		return
-	if not battle.find_child("Overlay", true, false).is_visible_in_tree():
-		_fail("el overlay de victoria no está visible")
+	var prologue := get_tree().current_scene
+	if prologue.get_node_or_null("Player") == null or prologue.get_node_or_null("Goliath") == null or prologue.get_node_or_null("StoryHud") == null:
+		_fail("el Prólogo no construyó jugador, Goliat y HUD")
 		return
 
-	overlay_primary.pressed.emit()
-	if not await _wait_for_scene("Pasture"):
-		_fail("no se abrió La Pradera desde la victoria")
+	# 3. Force victory (skipping cinematics for the test) → Act I.
+	prologue.call("debug_force_victory", true)
+	if not await _wait_for_scene("Act1Pasture"):
+		_fail("la victoria del Prólogo no llevó al Acto I")
 		return
-	if not GameState.progress.is_completed(GameProgress.CHAPTER_BATTLE):
-		_fail("la batalla no quedó completada")
-		return
-	if not GameState.progress.is_unlocked(GameProgress.CHAPTER_PASTURE):
-		_fail("la pradera no quedó desbloqueada")
-		return
-	if not FileAccess.file_exists(TEST_SAVE_PATH):
-		_fail("el progreso no se guardó en disco")
+	var act1 := get_tree().current_scene
+	if String(act1.call("debug_state_name")) != "playing" or int(act1.get("_stage")) != 0:
+		_fail("el Acto I no arrancó en la etapa 0")
 		return
 
-	# 4. Back to the menu, now with the pasture unlocked.
-	var pasture_primary := get_tree().current_scene.find_child("PreviewPrimaryButton", true, false) as Button
-	if pasture_primary == null:
-		_fail("la pradera no tiene botón principal")
+	# 4. Complete the story slice through the real anointing flow (skipped).
+	act1.call("debug_complete_story")
+	if not await _wait_for_overlay(act1, "end"):
+		_fail("no apareció el overlay de Fin de demo tras la unción")
 		return
-	pasture_primary.pressed.emit()
+	if not StoryState.has_save or StoryState.stage != 4 or StoryState.scene_key != StoryState.SCENE_ACT1:
+		_fail("el checkpoint final del Acto I no se guardó")
+		return
+	var end_primary := act1.find_child("OverlayPrimaryButton", true, false) as Button
+	end_primary.pressed.emit()
 	if not await _wait_for_scene("MainMenu"):
-		_fail("no se volvió al menú")
+		_fail("el overlay final no volvió al menú")
 		return
 
+	# 5. The menu now offers Continue; it must restore the final checkpoint.
 	menu = get_tree().current_scene
-	pasture_button = menu.get_node("%PastureButton") as Button
-	battle_button = menu.get_node("%BattleButton") as Button
-	if pasture_button.disabled or not pasture_button.text.contains("Jugar"):
-		_fail("la pradera sigue bloqueada al volver al menú")
+	continue_button = menu.get_node("%ContinueButton") as Button
+	if not continue_button.visible:
+		_fail("Continuar no aparece tras completar el Acto I")
 		return
-	if not battle_button.text.contains("Repetir"):
-		_fail("la batalla no aparece como completada en el menú")
+	continue_button.pressed.emit()
+	if not await _wait_for_scene("Act1Pasture"):
+		_fail("Continuar no restauró el Acto I")
+		return
+	act1 = get_tree().current_scene
+	if not await _wait_for_overlay(act1, "end"):
+		_fail("Continuar en etapa 4 no mostró el overlay final")
+		return
+	var restored_primary := act1.find_child("OverlayPrimaryButton", true, false) as Button
+	restored_primary.pressed.emit()
+	if not await _wait_for_scene("MainMenu"):
+		_fail("no se volvió al menú tras Continuar")
 		return
 
-	print("FLUJO [PASS] Menú → El Valle de Ela → La Pradera → Menú (progreso guardado y capítulo desbloqueado)")
+	print("FLUJO [PASS] Menú → Prólogo → Acto I → unción → Fin de demo → Menú → Continuar (checkpoint restaurado)")
 	_cleanup()
 	get_tree().quit(0)

@@ -153,9 +153,12 @@ func apply_stone_hit(kind: String) -> Dictionary:
 # --- State machine ----------------------------------------------------------
 
 func _physics_process(delta: float) -> void:
-	state_time += delta
-	if state == State.DEFEATED or not active:
+	if state == State.DEFEATED:
+		state_time += delta
 		return
+	if not active:
+		return
+	state_time += delta
 
 	match state:
 		State.INTRO:
@@ -535,17 +538,52 @@ func _build_visuals() -> void:
 	_visual.scale = Vector3.ONE * VISUAL_SCALE
 	add_child(_visual)
 
-	var bronze := BlockoutKit.material(Color("77522f"), 0.42, 0.62)
-	var bronze_dark := BlockoutKit.material(Color("3e2a21"), 0.55, 0.5)
-	var bronze_hi := BlockoutKit.material(Color("b27c3e"), 0.35, 0.68)
-	var leather := BlockoutKit.material(Color("4b2c24"), 0.9)
-	var crimson := BlockoutKit.material(Color("7d2223"), 0.9)
-	var skin := BlockoutKit.material(Color("704635"), 0.85)
-	var wood := BlockoutKit.material(Color("3a2318"), 0.85)
-	var iron := BlockoutKit.material(Color("c6c3bd"), 0.32, 0.85)
-	var dark := BlockoutKit.material(Color("22141a"), 0.9)
-	var eye_glow := BlockoutKit.material(Color("ffb46a"), 0.4, 0.0, Color("ff9d4d"), 2.2)
-	var weak_glow := BlockoutKit.material(Color("ffe6a8"), 0.35, 0.0, Color("ffd36b"), 3.2)
+	var bronze := BlockoutKit.toon(Color("9a652f"), {
+		"shadow_tint": Color(0.3, 0.21, 0.36), "rim_color": Color(1.0, 0.77, 0.46),
+		"rim_strength": 0.5, "specular_strength": 0.48, "shininess": 26.0, "metallic_tint": 0.3,
+	})
+	var bronze_dark := BlockoutKit.toon(Color("4a3024"), {
+		"shadow_tint": Color(0.17, 0.13, 0.26), "rim_color": Color(1.0, 0.7, 0.42),
+		"rim_strength": 0.42, "specular_strength": 0.3, "shininess": 20.0, "metallic_tint": 0.2,
+	})
+	var bronze_hi := BlockoutKit.toon(Color("c68a3f"), {
+		"shadow_tint": Color(0.42, 0.26, 0.28), "rim_color": Color(1.0, 0.86, 0.58),
+		"rim_strength": 0.58, "specular_strength": 0.6, "shininess": 30.0, "metallic_tint": 0.4,
+	})
+	var leather := BlockoutKit.toon(Color("5a3828"), {
+		"shadow_tint": Color(0.22, 0.16, 0.28), "rim_color": Color(1.0, 0.7, 0.42),
+		"rim_strength": 0.34, "specular_strength": 0.16,
+	})
+	var crimson := BlockoutKit.toon(Color("8f2428"), {
+		"shadow_tint": Color(0.3, 0.13, 0.24), "rim_color": Color(1.0, 0.6, 0.42),
+		"rim_strength": 0.42, "specular_strength": 0.12,
+	})
+	var crimson_dark := BlockoutKit.toon(Color("5a171d"), {
+		"shadow_tint": Color(0.2, 0.1, 0.2), "rim_color": Color(0.95, 0.55, 0.4),
+		"rim_strength": 0.35, "specular_strength": 0.1,
+	})
+	var skin := BlockoutKit.toon(Color("8a5a43"), {
+		"shadow_tint": Color(0.34, 0.21, 0.32), "rim_color": Color(1.0, 0.72, 0.48),
+		"rim_strength": 0.34, "specular_strength": 0.1,
+	})
+	var wood := BlockoutKit.toon(Color("4a2f1e"), {
+		"shadow_tint": Color(0.2, 0.14, 0.24), "rim_color": Color(1.0, 0.7, 0.4),
+		"rim_strength": 0.3, "specular_strength": 0.12,
+	})
+	var iron := BlockoutKit.toon(Color("d2d0c8"), {
+		"shadow_tint": Color(0.4, 0.42, 0.56), "rim_color": Color(1.0, 0.94, 0.82),
+		"rim_strength": 0.55, "specular_strength": 0.65, "shininess": 36.0, "metallic_tint": 0.5,
+	})
+	var dark := BlockoutKit.toon(Color("2a1a20"), {
+		"shadow_tint": Color(0.13, 0.1, 0.2), "rim_color": Color(0.9, 0.6, 0.42),
+		"rim_strength": 0.28, "specular_strength": 0.12,
+	})
+	var eye_glow := BlockoutKit.toon(Color("ffb46a"), {
+		"rim_strength": 0.0, "emission_color": Color("ff9a45"), "emission_strength": 3.2,
+	})
+	var weak_glow := BlockoutKit.toon(Color("ffe6a8"), {
+		"rim_strength": 0.0, "emission_color": Color("ffd36b"), "emission_strength": 3.6,
+	})
 
 	# --- Legs (pivot at hip height, meshes hang downwards) -------------------
 	_leg_left = Node3D.new()
@@ -581,16 +619,28 @@ func _build_visuals() -> void:
 	BlockoutKit.box(_torso, _w(0.0, 1.55, 0.55), Vector3(0.32, 0.7, 0.07), crimson, Vector3(-6.0, 0.0, 0.0))
 	BlockoutKit.cylinder(_torso, _w(0.0, 1.95, 0.0), 0.52, 0.52, 0.18, bronze_dark)
 
-	# Cape behind the body
-	BlockoutKit.box(_torso, _w(0.0, 2.12, -0.44), Vector3(1.35, 2.1, 0.06), crimson, Vector3(8.0, 0.0, 0.0))
+	# Layered skirt strips with gold studs
+	for i in 5:
+		var strip_x := -0.36 + i * 0.18
+		BlockoutKit.box(_torso, _w(strip_x, 1.36, 0.555), Vector3(0.155, 0.46, 0.055), bronze_dark if i % 2 == 0 else leather, Vector3(-9.0, 0.0, 0.0))
+		BlockoutKit.sphere(_torso, _w(strip_x, 1.56, 0.605), Vector3(0.048, 0.048, 0.035), bronze_hi)
+
+	# Layered cape with gold hem
+	BlockoutKit.box(_torso, _w(0.0, 2.12, -0.44), Vector3(1.35, 2.1, 0.06), crimson_dark, Vector3(8.0, 0.0, 0.0))
+	BlockoutKit.box(_torso, _w(0.0, 2.2, -0.40), Vector3(0.95, 1.85, 0.05), crimson, Vector3(8.0, 0.0, 0.0))
+	BlockoutKit.box(_torso, _w(0.0, 1.08, -0.63), Vector3(1.32, 0.07, 0.07), bronze_hi, Vector3(8.0, 0.0, 0.0))
 
 	# Cuirass, shoulders and trim
 	BlockoutKit.cylinder(_torso, _w(0.0, 2.46, 0.0), 0.66, 0.48, 1.0, bronze)
 	BlockoutKit.sphere(_torso, _w(0.0, 2.56, 0.30), Vector3(0.56, 0.42, 0.34), bronze_hi)
+	BlockoutKit.torus(_torso, _w(0.0, 2.56, 0.635), 0.12, 0.19, bronze, Vector3(90.0, 0.0, 0.0))
+	BlockoutKit.sphere(_torso, _w(0.0, 2.56, 0.665), Vector3(0.075, 0.075, 0.045), bronze_hi)
 	BlockoutKit.torus(_torso, _w(0.0, 2.12, 0.0), 0.5, 0.58, bronze_dark)
 	for side in [-1.0, 1.0]:
 		BlockoutKit.sphere(_torso, _w(side * 0.72, 2.82, 0.0), Vector3(0.38, 0.3, 0.36), bronze_dark)
 		BlockoutKit.torus(_torso, _w(side * 0.72, 2.62, 0.0), 0.26, 0.33, bronze_hi)
+		BlockoutKit.cylinder(_torso, _w(side * 0.86, 3.1, 0.0), 0.0, 0.105, 0.34, bronze_hi, Vector3(0.0, 0.0, -side * 34.0))
+		BlockoutKit.sphere(_torso, _w(side * 0.72, 3.04, 0.05), Vector3(0.1, 0.08, 0.1), bronze)
 
 	_torso_marker = Marker3D.new()
 	_torso_marker.name = "TorsoMarker"
@@ -609,6 +659,9 @@ func _build_visuals() -> void:
 	BlockoutKit.torus(_shield_arm, Vector3(-0.23, -0.94, 0.56), 0.66, 0.82, bronze_dark, Vector3(90.0, 0.0, 0.0))
 	BlockoutKit.sphere(_shield_arm, Vector3(-0.23, -0.94, 0.62), Vector3(0.22, 0.22, 0.12), bronze_dark)
 	BlockoutKit.sphere(_shield_arm, Vector3(-0.23, -0.94, 0.7), Vector3(0.1, 0.1, 0.08), bronze)
+	for stud in [Vector2(-0.44, 0.25), Vector2(0.0, 0.5), Vector2(0.44, 0.25), Vector2(-0.44, -0.25), Vector2(0.0, -0.5), Vector2(0.44, -0.25)]:
+		BlockoutKit.sphere(_shield_arm, Vector3(-0.23 + stud.x, -0.94 + stud.y, 0.6), Vector3(0.05, 0.05, 0.035), bronze_hi)
+	BlockoutKit.torus(_shield_arm, Vector3(-0.27, -0.73, 0.06), 0.064, 0.09, bronze_hi, Vector3(0.0, 0.0, 28.0))
 
 	_shield_marker = Marker3D.new()
 	_shield_marker.name = "ShieldMarker"
@@ -642,8 +695,19 @@ func _build_visuals() -> void:
 	BlockoutKit.sphere(_head, Vector3(0.0, 0.48, -0.01), Vector3(0.29, 0.25, 0.3), bronze)
 	for side in [-1.0, 1.0]:
 		BlockoutKit.box(_head, Vector3(side * 0.25, 0.25, 0.07), Vector3(0.07, 0.28, 0.15), bronze_dark, Vector3(0.0, 0.0, side * 8.0))
-	BlockoutKit.box(_head, Vector3(0.0, 0.8, -0.01), Vector3(0.09, 0.26, 0.56), crimson)
-	BlockoutKit.box(_head, Vector3(0.0, 0.73, -0.37), Vector3(0.09, 0.22, 0.3), crimson, Vector3(-18.0, 0.0, 0.0))
+	# Gold brow band, nose guard and a layered crimson crest
+	var brow_band := BlockoutKit.torus(_head, Vector3(0.0, 0.42, 0.0), 0.265, 0.315, bronze_hi)
+	brow_band.scale = Vector3(1.0, 1.0, 1.07)
+	BlockoutKit.box(_head, Vector3(0.0, 0.38, 0.292), Vector3(0.055, 0.19, 0.045), bronze_hi)
+	BlockoutKit.sphere(_head, Vector3(-0.24, 0.26, 0.2), Vector3(0.055, 0.055, 0.04), bronze_hi)
+	BlockoutKit.sphere(_head, Vector3(0.24, 0.26, 0.2), Vector3(0.055, 0.055, 0.04), bronze_hi)
+	BlockoutKit.box(_head, Vector3(0.0, 0.8, -0.01), Vector3(0.075, 0.26, 0.56), crimson)
+	BlockoutKit.box(_head, Vector3(0.0, 0.73, -0.37), Vector3(0.075, 0.22, 0.3), crimson_dark, Vector3(-18.0, 0.0, 0.0))
+	for i in 4:
+		var feather_z := 0.22 - i * 0.2
+		var feather_y := 0.84 + (0.03 if i == 1 or i == 2 else 0.0) - i * 0.05
+		BlockoutKit.sphere(_head, Vector3(0.0, feather_y, feather_z), Vector3(0.065, 0.17 - i * 0.015, 0.12), crimson if i % 2 == 0 else crimson_dark, Vector3(18.0 + i * 12.0, 0.0, 0.0))
+		BlockoutKit.sphere(_head, Vector3(0.0, feather_y + 0.1 - i * 0.02, feather_z - 0.03), Vector3(0.032, 0.055, 0.04), bronze_hi, Vector3(18.0 + i * 12.0, 0.0, 0.0))
 
 	_forehead_marker = Marker3D.new()
 	_forehead_marker.name = "ForeheadMarker"
