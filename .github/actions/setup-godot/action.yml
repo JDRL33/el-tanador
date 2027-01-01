@@ -1,0 +1,94 @@
+name: Setup Godot
+description: Installs the Godot 4.8 editor on Linux runners and optionally the Web/Android export templates.
+
+inputs:
+  godot-version:
+    description: Godot release tag, for example 4.8-stable.
+    required: false
+    default: 4.8-stable
+  templates:
+    description: Comma-separated export template families to install. Supported values - web, android. Leave empty for the editor only.
+    required: false
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    - name: Cache Godot editor
+      id: cache-editor
+      uses: actions/cache@v6
+      with:
+        path: ~/godot-ci/editor
+        key: ${{ runner.os }}-godot-editor-v1-${{ inputs.godot-version }}
+
+    - name: Download Godot editor
+      if: steps.cache-editor.outputs.cache-hit != 'true'
+      shell: bash
+      env:
+        GODOT_TAG: ${{ inputs.godot-version }}
+      run: |
+        set -euo pipefail
+        mkdir -p "$HOME/godot-ci/editor"
+        cd "$HOME/godot-ci/editor"
+        curl -fsSL -o godot.zip \
+          "https://github.com/godotengine/godot/releases/download/${GODOT_TAG}/Godot_v${GODOT_TAG}_linux.x86_64.zip"
+        unzip -q -o godot.zip
+        rm -f godot.zip
+        mv Godot_v*_linux.x86_64 godot
+        chmod +x godot
+        ./godot --version
+
+    - name: Add Godot to PATH
+      shell: bash
+      run: echo "$HOME/godot-ci/editor" >> "$GITHUB_PATH"
+
+    - name: Resolve export templates path
+      id: templates-meta
+      if: inputs.templates != ''
+      shell: bash
+      env:
+        GODOT_TAG: ${{ inputs.godot-version }}
+      run: |
+        set -euo pipefail
+        version="${GODOT_TAG%-stable}.stable"
+        echo "version=${version}" >> "$GITHUB_OUTPUT"
+        echo "dir=${HOME}/.local/share/godot/export_templates/${version}" >> "$GITHUB_OUTPUT"
+
+    - name: Cache Godot export templates
+      id: cache-templates
+      if: inputs.templates != ''
+      uses: actions/cache@v6
+      with:
+        path: ${{ steps.templates-meta.outputs.dir }}
+        key: ${{ runner.os }}-godot-templates-v1-${{ inputs.godot-version }}-${{ inputs.templates }}
+
+    - name: Download export templates
+      if: inputs.templates != '' && steps.cache-templates.outputs.cache-hit != 'true'
+      shell: bash
+      env:
+        GODOT_TAG: ${{ inputs.godot-version }}
+        TEMPLATES: ${{ inputs.templates }}
+        TEMPLATES_DIR: ${{ steps.templates-meta.outputs.dir }}
+        VERSION: ${{ steps.templates-meta.outputs.version }}
+      run: |
+        set -euo pipefail
+        patterns=()
+        if [[ ",${TEMPLATES}," == *",web,"* ]]; then
+          patterns+=("templates/web_*")
+        fi
+        if [[ ",${TEMPLATES}," == *",android,"* ]]; then
+          patterns+=("templates/android_debug.apk" "templates/android_release.apk")
+        fi
+        if [[ ${#patterns[@]} -eq 0 ]]; then
+          echo "::error::No supported template family in '${TEMPLATES}'. Use 'web' and/or 'android'."
+          exit 1
+        fi
+
+        mkdir -p "$TEMPLATES_DIR"
+        archive="$RUNNER_TEMP/godot-export-templates.tpz"
+        curl -fsSL -o "$archive" \
+          "https://github.com/godotengine/godot/releases/download/${GODOT_TAG}/Godot_v${GODOT_TAG}_export_templates.tpz"
+        unzip -q -j -o "$archive" -d "$TEMPLATES_DIR" "${patterns[@]}"
+        rm -f "$archive"
+        printf '%s\n' "$VERSION" > "$TEMPLATES_DIR/version.txt"
+        ls -lh "$TEMPLATES_DIR"

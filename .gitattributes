@@ -1,0 +1,19 @@
+# Normalize text files to LF so scripts and CI files behave the same on Windows and Linux.
+* text=auto eol=lf
+
+*.sh text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.gd text eol=lf
+*.tscn text eol=lf
+*.tres text eol=lf
+*.godot text eol=lf
+*.cfg text eol=lf
+*.md text eol=lf
+
+# Binary assets (never touch their bytes)
+*.png binary
+*.ttf binary
+*.keystore binary
+*.apk binary
+*.aab binary

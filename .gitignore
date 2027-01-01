@@ -1,0 +1,32 @@
+# Godot 4 generated files
+.godot/
+*.translation
+export_credentials.cfg
+
+# Build outputs
+build/
+*.apk
+*.aab
+*.pck
+*.pcke
+
+# Signing material and local secrets (never commit these)
+*.keystore
+*.jks
+*.p12
+*.pfx
+*.b64
+.env
+.env.*
+# Exception: the throwaway debug-only key used for CI debug APKs. It is not a
+# release secret and keeping it stable lets debug builds update in place.
+!ci/debug.keystore
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+desktop.ini
+*.tmp
+*.log
+.vscode/
+.idea/

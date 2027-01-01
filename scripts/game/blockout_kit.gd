@@ -1,0 +1,153 @@
+class_name BlockoutKit
+extends RefCounted
+
+## Small helpers to assemble the Hito 0 dioramas out of primitive meshes. These
+## placeholders validate rendering, lighting and scene flow on web and Android;
+## real level assets replace them in later milestones.
+
+static func material(color: Color, roughness: float = 0.9, metallic: float = 0.0, emission_color: Color = Color(0, 0, 0, 0), emission_energy: float = 0.0, double_sided: bool = false) -> StandardMaterial3D:
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color
+	mat.roughness = roughness
+	mat.metallic = metallic
+	if emission_energy > 0.0:
+		mat.emission_enabled = true
+		mat.emission = emission_color
+		mat.emission_energy_multiplier = emission_energy
+	if double_sided:
+		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	return mat
+
+
+static func noisy_material(color: Color, seed_value: int = 1, noise_frequency: float = 0.018, uv_scale: float = 10.0) -> StandardMaterial3D:
+	var mat := material(color, 1.0, 0.0)
+	var noise := FastNoiseLite.new()
+	noise.seed = seed_value
+	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	noise.frequency = noise_frequency
+	noise.fractal_octaves = 4
+
+	var ramp := Gradient.new()
+	ramp.set_color(0, Color(0.70, 0.70, 0.70, 1.0))
+	ramp.set_color(1, Color(1.0, 1.0, 1.0, 1.0))
+
+	var texture := NoiseTexture2D.new()
+	texture.width = 256
+	texture.height = 256
+	texture.seamless = true
+	texture.noise = noise
+	texture.color_ramp = ramp
+
+	mat.albedo_texture = texture
+	mat.uv1_scale = Vector3(uv_scale, uv_scale, 1.0)
+	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	return mat
+
+
+static func environment(sky_top: Color, sky_horizon: Color, ground_bottom: Color, ground_horizon: Color, sun_angle_max: float, ambient_color: Color, ambient_energy: float, fog_color: Color, fog_density: float) -> Environment:
+	var sky_material := ProceduralSkyMaterial.new()
+	sky_material.sky_top_color = sky_top
+	sky_material.sky_horizon_color = sky_horizon
+	sky_material.sky_curve = 0.12
+	sky_material.sky_energy_multiplier = 1.0
+	sky_material.ground_bottom_color = ground_bottom
+	sky_material.ground_horizon_color = ground_horizon
+	sky_material.ground_curve = 0.08
+	sky_material.ground_energy_multiplier = 1.0
+	sky_material.sun_angle_max = sun_angle_max
+	sky_material.sun_curve = 0.12
+
+	var sky := Sky.new()
+	sky.sky_material = sky_material
+
+	var env := Environment.new()
+	env.background_mode = Environment.BG_SKY
+	env.sky = sky
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = ambient_color
+	env.ambient_light_energy = ambient_energy
+	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.tonemap_exposure = 1.0
+	env.fog_enabled = fog_density > 0.0
+	env.fog_light_color = fog_color
+	env.fog_density = fog_density
+	env.fog_sky_affect = 0.15
+	return env
+
+
+static func add_world_environment(parent: Node3D, env: Environment) -> WorldEnvironment:
+	var world_env := WorldEnvironment.new()
+	world_env.environment = env
+	parent.add_child(world_env)
+	return world_env
+
+
+static func directional_light(parent: Node3D, rotation_deg: Vector3, color: Color, energy: float, shadows: bool = true) -> DirectionalLight3D:
+	var light := DirectionalLight3D.new()
+	light.rotation_degrees = rotation_deg
+	light.light_color = color
+	light.light_energy = energy
+	light.shadow_enabled = shadows
+	light.directional_shadow_max_distance = 45.0
+	parent.add_child(light)
+	return light
+
+
+static func _instance(parent: Node3D, mesh: Mesh, mat: Material, pos: Vector3, rot_deg: Vector3, scale_vector: Vector3) -> MeshInstance3D:
+	var instance := MeshInstance3D.new()
+	instance.mesh = mesh
+	instance.material_override = mat
+	instance.position = pos
+	instance.rotation_degrees = rot_deg
+	instance.scale = scale_vector
+	parent.add_child(instance)
+	return instance
+
+
+static func sphere(parent: Node3D, pos: Vector3, radii: Vector3, mat: Material, rot_deg: Vector3 = Vector3.ZERO) -> MeshInstance3D:
+	var mesh := SphereMesh.new()
+	mesh.radius = 1.0
+	mesh.height = 2.0
+	mesh.radial_segments = 24
+	mesh.rings = 12
+	return _instance(parent, mesh, mat, pos, rot_deg, radii)
+
+
+static func box(parent: Node3D, pos: Vector3, size: Vector3, mat: Material, rot_deg: Vector3 = Vector3.ZERO) -> MeshInstance3D:
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	return _instance(parent, mesh, mat, pos, rot_deg, Vector3.ONE)
+
+
+static func cylinder(parent: Node3D, pos: Vector3, top_radius: float, bottom_radius: float, height: float, mat: Material, rot_deg: Vector3 = Vector3.ZERO) -> MeshInstance3D:
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = top_radius
+	mesh.bottom_radius = bottom_radius
+	mesh.height = height
+	mesh.radial_segments = 24
+	mesh.rings = 1
+	return _instance(parent, mesh, mat, pos, rot_deg, Vector3.ONE)
+
+
+static func capsule(parent: Node3D, pos: Vector3, radius: float, height: float, mat: Material, rot_deg: Vector3 = Vector3.ZERO) -> MeshInstance3D:
+	var mesh := CapsuleMesh.new()
+	mesh.radius = radius
+	mesh.height = height
+	mesh.radial_segments = 16
+	mesh.rings = 6
+	return _instance(parent, mesh, mat, pos, rot_deg, Vector3.ONE)
+
+
+static func plane(parent: Node3D, pos: Vector3, size: Vector2, mat: Material, rot_deg: Vector3 = Vector3.ZERO) -> MeshInstance3D:
+	var mesh := PlaneMesh.new()
+	mesh.size = size
+	return _instance(parent, mesh, mat, pos, rot_deg, Vector3.ONE)
+
+
+static func torus(parent: Node3D, pos: Vector3, inner_radius: float, outer_radius: float, mat: Material, rot_deg: Vector3 = Vector3.ZERO) -> MeshInstance3D:
+	var mesh := TorusMesh.new()
+	mesh.inner_radius = inner_radius
+	mesh.outer_radius = outer_radius
+	mesh.rings = 32
+	mesh.ring_segments = 12
+	return _instance(parent, mesh, mat, pos, rot_deg, Vector3.ONE)
