@@ -1,6 +1,6 @@
 [gd_scene load_steps=2 format=3]
 
-[ext_resource type="Script" path="res://scripts/game/valley_preview.gd" id="1_valley"]
+[ext_resource type="Script" path="res://scripts/game/battle.gd" id="1_battle"]
 
 [node name="ValleyOfElah" type="Node3D"]
-script = ExtResource("1_valley")
+script = ExtResource("1_battle")

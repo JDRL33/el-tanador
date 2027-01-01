@@ -60,20 +60,32 @@ func _run() -> void:
 		_fail("la pradera debería empezar bloqueada")
 		return
 
-	# 2. Battle chapter placeholder.
+	# 2. Playable battle chapter.
 	battle_button.pressed.emit()
 	if not await _wait_for_scene("ValleyOfElah"):
 		_fail("no se abrió El Valle de Ela")
 		return
-	var valley_primary := get_tree().current_scene.find_child("PreviewPrimaryButton", true, false) as Button
-	if valley_primary == null:
-		_fail("el valle no tiene botón principal")
+	var battle := get_tree().current_scene
+	if battle.get_node_or_null("Player") == null or battle.get_node_or_null("Goliath") == null or battle.get_node_or_null("BattleHud") == null:
+		_fail("la escena de batalla no construyó jugador, Goliat y HUD")
 		return
 
-	# 3. Simulated victory → unlocks and navigates to the pasture.
-	valley_primary.pressed.emit()
+	# 3. Force a victory through the debug hook, then use the real victory overlay.
+	battle.call("debug_force_victory", true)
+	if String(battle.call("debug_state_name")) != "victory":
+		_fail("la victoria no cambió el estado de la batalla")
+		return
+	var overlay_primary := battle.find_child("OverlayPrimaryButton", true, false) as Button
+	if overlay_primary == null or not overlay_primary.is_visible_in_tree():
+		_fail("no apareció el overlay de victoria")
+		return
+	if not battle.find_child("Overlay", true, false).is_visible_in_tree():
+		_fail("el overlay de victoria no está visible")
+		return
+
+	overlay_primary.pressed.emit()
 	if not await _wait_for_scene("Pasture"):
-		_fail("no se abrió La Pradera")
+		_fail("no se abrió La Pradera desde la victoria")
 		return
 	if not GameState.progress.is_completed(GameProgress.CHAPTER_BATTLE):
 		_fail("la batalla no quedó completada")

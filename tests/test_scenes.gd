@@ -118,15 +118,14 @@ func test_main_menu_reflects_and_reacts_to_progress() -> void:
 	menu.queue_free()
 
 
-func test_preview_scenes_build_their_hud() -> void:
+func test_pasture_preview_builds_its_hud() -> void:
 	var tree := Engine.get_main_loop() as SceneTree
-	for scene_path in ["res://scenes/game/valley_of_elah.tscn", "res://scenes/game/pasture.tscn"]:
-		var scene := (load(scene_path) as PackedScene).instantiate()
-		tree.root.add_child(scene)
-		var hud := scene.get_node_or_null("PreviewHud")
-		assert_true(hud != null, "%s construye su HUD" % scene_path)
-		var primary := scene.find_child("PreviewPrimaryButton", true, false) as Button
-		var secondary := scene.find_child("PreviewSecondaryButton", true, false) as Button
-		assert_true(primary != null, "%s añade el botón principal" % scene_path)
-		assert_true(secondary != null, "%s añade el botón secundario" % scene_path)
-		scene.queue_free()
+	var scene := (load("res://scenes/game/pasture.tscn") as PackedScene).instantiate()
+	tree.root.add_child(scene)
+	var hud := scene.get_node_or_null("PreviewHud")
+	assert_true(hud != null, "la pradera construye su HUD")
+	var primary := scene.find_child("PreviewPrimaryButton", true, false) as Button
+	var secondary := scene.find_child("PreviewSecondaryButton", true, false) as Button
+	assert_true(primary != null, "la pradera añade el botón principal")
+	assert_true(secondary != null, "la pradera añade el botón secundario")
+	scene.queue_free()

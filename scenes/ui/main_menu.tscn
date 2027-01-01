@@ -199,7 +199,7 @@ mouse_filter = 2
 [node name="Footer" type="Label" parent="SafeArea/Row/Column"]
 layout_mode = 2
 theme_type_variation = &"FooterLabel"
-text = "Prototipo  ·  Hito 0  ·  Godot 4.8"
+text = "Prototipo  ·  Hito 1  ·  Godot 4.8"
 
 [node name="RightSpacer" type="Control" parent="SafeArea/Row"]
 layout_mode = 2

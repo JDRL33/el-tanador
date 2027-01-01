@@ -61,6 +61,11 @@ static func _build_theme() -> Theme:
 	_define_label(theme, &"FooterLabel", inter_medium, 13, _with_alpha(COLOR_TEXT, 0.46), 1)
 	_define_label(theme, &"HudTitleLabel", cinzel_hud, 48, COLOR_CREAM, 4)
 	_define_label(theme, &"HudBodyLabel", inter_regular, 17, COLOR_TEXT_MUTED, 2)
+	_define_label(theme, &"BossNameLabel", _font(FONT_CINZEL_PATH, 700), 24, COLOR_CREAM, 3)
+	_define_label(theme, &"OverlayTitleLabel", _font(FONT_CINZEL_PATH, 820), 58, COLOR_CREAM, 5)
+	_define_label(theme, &"OverlayBodyLabel", inter_regular, 19, COLOR_TEXT_MUTED, 2)
+	_define_label(theme, &"ToastLabel", inter_semibold, 19, COLOR_CREAM, 3)
+	_define_label(theme, &"HudSmallLabel", inter_medium, 14, COLOR_TEXT_FAINT, 1)
 
 	# Primary call-to-action.
 	_define_button(
@@ -122,6 +127,69 @@ static func _build_theme() -> Theme:
 			&"font_focus_color": COLOR_CREAM,
 			&"font_hover_pressed_color": COLOR_GOLD_HOVER,
 			&"font_disabled_color": _with_alpha(COLOR_TEXT, 0.25),
+		}
+	)
+
+	# Round primary action for the sling (touch controls).
+	_define_button(
+		theme,
+		&"TouchSlingButton",
+		inter_bold,
+		22,
+		_box(COLOR_GOLD, Color(1.0, 0.95, 0.82, 0.8), 2, 999, 14, 14, Color(0.95, 0.58, 0.23, 0.35), 22, Vector2(0, 8)),
+		_box(COLOR_GOLD_HOVER, Color(1.0, 0.98, 0.9, 0.95), 2, 999, 14, 14, Color(0.98, 0.66, 0.3, 0.45), 26, Vector2(0, 10)),
+		_box(COLOR_GOLD_PRESSED, Color(0.95, 0.85, 0.66, 0.7), 2, 999, 14, 14, Color(0.8, 0.45, 0.15, 0.25), 10, Vector2(0, 4)),
+		_box(Color(0.12, 0.07, 0.09, 0.72), Color(1.0, 0.84, 0.64, 0.22), 2, 999, 14, 14),
+		_focus_box(Color("fff7e6"), 999, 4, 2),
+		{
+			&"font_color": COLOR_INK,
+			&"font_hover_color": COLOR_INK,
+			&"font_pressed_color": COLOR_INK,
+			&"font_focus_color": COLOR_INK,
+			&"font_hover_pressed_color": COLOR_INK,
+			&"font_disabled_color": _with_alpha(COLOR_TEXT, 0.35),
+		}
+	)
+
+	# Round dodge action (touch controls).
+	_define_button(
+		theme,
+		&"TouchDashButton",
+		_font(FONT_INTER_PATH, 720),
+		15,
+		_box(Color(0.075, 0.043, 0.06, 0.8), Color(1.0, 0.82, 0.6, 0.42), 2, 999, 12, 12),
+		_box(Color(0.14, 0.08, 0.095, 0.92), Color(1.0, 0.82, 0.6, 0.75), 2, 999, 12, 12),
+		_box(Color(0.05, 0.03, 0.04, 0.94), Color(1.0, 0.82, 0.6, 0.55), 2, 999, 12, 12),
+		_box(Color(0.06, 0.036, 0.05, 0.45), Color(1.0, 0.82, 0.6, 0.1), 2, 999, 12, 12),
+		_focus_box(COLOR_GOLD_HOVER, 999, 3, 2),
+		{
+			&"font_color": COLOR_CREAM,
+			&"font_hover_color": COLOR_GOLD_HOVER,
+			&"font_pressed_color": COLOR_GOLD,
+			&"font_focus_color": COLOR_CREAM,
+			&"font_hover_pressed_color": COLOR_GOLD_HOVER,
+			&"font_disabled_color": _with_alpha(COLOR_TEXT, 0.3),
+		}
+	)
+
+	# Compact pause/menu button for the battle HUD.
+	_define_button(
+		theme,
+		&"HudPauseButton",
+		_font(FONT_INTER_PATH, 660),
+		14,
+		_box(Color(0.075, 0.043, 0.06, 0.78), Color(1.0, 0.82, 0.6, 0.28), 1, 12, 18, 12),
+		_box(Color(0.14, 0.08, 0.095, 0.92), Color(1.0, 0.82, 0.6, 0.62), 1, 12, 18, 12),
+		_box(Color(0.05, 0.03, 0.04, 0.94), Color(1.0, 0.82, 0.6, 0.5), 1, 12, 18, 12),
+		_box(Color(0.06, 0.036, 0.05, 0.5), Color(1.0, 0.82, 0.6, 0.1), 1, 12, 18, 12),
+		_focus_box(COLOR_GOLD_HOVER, 13, 3, 2),
+		{
+			&"font_color": COLOR_CREAM,
+			&"font_hover_color": COLOR_GOLD_HOVER,
+			&"font_pressed_color": COLOR_GOLD,
+			&"font_focus_color": COLOR_CREAM,
+			&"font_hover_pressed_color": COLOR_GOLD_HOVER,
+			&"font_disabled_color": _with_alpha(COLOR_TEXT, 0.35),
 		}
 	)
 

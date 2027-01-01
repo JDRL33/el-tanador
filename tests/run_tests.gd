@@ -5,7 +5,9 @@ extends Node
 
 const TEST_SUITES: Array[String] = [
 	"res://tests/test_game_progress.gd",
+	"res://tests/test_ballistics.gd",
 	"res://tests/test_scenes.gd",
+	"res://tests/test_battle.gd",
 ]
 
 

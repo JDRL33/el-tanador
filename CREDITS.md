@@ -13,11 +13,12 @@
 
 ## Arte y sonido
 
-Estado en el Hito 0:
+Estado en el Hito 1:
 
 - **Icono, fondo procedural del menú e ilustración vectorial de David y Goliat:** creación propia del proyecto (código y SVG).
-- **Dioramas 3D de El Valle de Ela y La Pradera:** modelos blockout generados por código con primitivas de Godot; son marcadores de posición temporales.
-- **Audio:** aún no incluido.
+- **Batalla del Valle de Ela:** arena, rocas, campamento filisteo, arroyo, David (vista en primera persona con honda) y Goliat están generados por código con primitivas y materiales procedurales de Godot; son un blockout temporal.
+- **Vista previa de La Pradera:** diorama blockout con ovejas, árboles y flores generado por código; se sustituirá por el epílogo jugable en el Hito 2.
+- **Audio:** aún no incluido; los efectos y la música se incorporarán en el Hito 3.
 
 En los hitos siguientes se incorporarán modelos, texturas, animaciones y audio **CC0** (por ejemplo Poly Haven, ambientCG, Kenney o Quaternius). Cada recurso añadido se registrará aquí con su autor, origen y licencia antes de entrar al repositorio.
 
