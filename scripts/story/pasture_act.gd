@@ -684,7 +684,7 @@ func _update_objective() -> void:
 			text = "Llama a las ovejas y guíalas al redil  ·  %d/3" % _penned_sheep_count()
 		1:
 			if Ballistics.planar_distance(_player.position, SEAL_POS) <= 7.5:
-				text = "Apunta al sello de barro con la HONDA y lanza"
+				text = "Apunta al sello de barro con la HONDA y lanza" if _touch_mode else "Apunta al sello de barro y lanza"
 			else:
 				text = "Sigue el balido: el corderito está al otro lado del arroyo"
 		2:
@@ -707,12 +707,12 @@ func _update_prompt() -> void:
 		return
 	if _stage == 0:
 		if _nearest_unpenned_distance(_sheep, 9.5) < 9.5:
-			_hud.set_interact_prompt("Llamar a las ovejas", "LLAMAR")
+			_hud.set_interact_prompt("Llamar a las ovejas" if _touch_mode else "E  ·  Llamar a las ovejas", "LLAMAR")
 		else:
 			_hud.set_interact_prompt("")
 	elif _stage == 3:
 		if not _lamb.penned and Ballistics.planar_distance(_player.position, _lamb.global_position) < 7.5:
-			_hud.set_interact_prompt("Llamar al corderito", "LLAMAR")
+			_hud.set_interact_prompt("Llamar al corderito" if _touch_mode else "E  ·  Llamar al corderito", "LLAMAR")
 		else:
 			_hud.set_interact_prompt("")
 	else:

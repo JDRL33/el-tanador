@@ -112,6 +112,9 @@ func _build_world() -> void:
 	_arena = ArenaScript.new()
 	_arena.name = "Arena"
 	add_child(_arena)
+	# The brook already has its ring and light pillar; the floating label only
+	# gets clipped at the edge of the cinematic and combat framing.
+	_set_arena_label_visible(false)
 	_telegraph_root = Node3D.new()
 	_telegraph_root.name = "Telegraphs"
 	add_child(_telegraph_root)
@@ -188,7 +191,8 @@ func _play_opening() -> void:
 	_goliath.active = true
 	_player.capture_pointer()
 	_hud.set_reticle_visible(true)
-	_hud.show_toast("Mantén HONDA para apuntar y cargar. Suelta para lanzar.", 4.0)
+	var toast_text := "Mantén HONDA para apuntar y cargar. Suelta para lanzar." if _touch_mode else "Mantén clic o Espacio para apuntar y cargar. Suelta para lanzar."
+	_hud.show_toast(toast_text, 4.0)
 
 
 func _set_arena_label_visible(value: bool) -> void:
@@ -209,7 +213,6 @@ func _run_cinematic(shots: Array, lines: Array, allow_skip: bool = true) -> bool
 	_hud.set_interact_prompt("")
 	_cinematic.play(shots, lines, _hud, allow_skip)
 	var skipped: bool = await _cinematic.finished
-	_set_arena_label_visible(true)
 	_in_cinematic = false
 	return skipped
 
