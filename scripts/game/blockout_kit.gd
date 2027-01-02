@@ -6,16 +6,43 @@ extends RefCounted
 ## real level assets replace them in later milestones.
 
 const STYLIZED_SHADER := preload("res://shaders/stylized.gdshader")
+const STYLIZED_CLOTH_SHADER := preload("res://shaders/stylized_cloth.gdshader")
+const OUTLINE_SHADER := preload("res://shaders/outline.gdshader")
 const WATER_SHADER := preload("res://shaders/water.gdshader")
 
+static var _outline_cache: Dictionary = {}
 
-## Stylized painted material used by characters and hero props.
+
+## Stylized painted material used by characters and hero props. Accepts shader
+## overrides plus `cloth` (double-sided) and `outline` (ink outline width).
 static func toon(color: Color, overrides: Dictionary = {}) -> ShaderMaterial:
+	var opts := overrides.duplicate()
+	var use_cloth: bool = bool(opts.get("cloth", false))
+	var outline_w: float = float(opts.get("outline", 0.0))
+	var outline_col: Color = opts.get("outline_color", Color("140b10"))
+	opts.erase("cloth")
+	opts.erase("outline")
+	opts.erase("outline_color")
 	var mat := ShaderMaterial.new()
-	mat.shader = STYLIZED_SHADER
+	mat.shader = STYLIZED_CLOTH_SHADER if use_cloth else STYLIZED_SHADER
 	mat.set_shader_parameter("albedo_color", color)
-	for key in overrides.keys():
-		mat.set_shader_parameter(String(key), overrides[key])
+	for key in opts.keys():
+		mat.set_shader_parameter(String(key), opts[key])
+	if outline_w > 0.0:
+		mat.next_pass = outline_material(outline_w, outline_col)
+	return mat
+
+
+## Shared inverted-hull outline material (cached by width and color).
+static func outline_material(width: float, color: Color = Color("140b10")) -> ShaderMaterial:
+	var key := "%.4f_%s" % [width, color.to_html(false)]
+	if _outline_cache.has(key):
+		return _outline_cache[key]
+	var mat := ShaderMaterial.new()
+	mat.shader = OUTLINE_SHADER
+	mat.set_shader_parameter("outline_color", color)
+	mat.set_shader_parameter("outline_width", width)
+	_outline_cache[key] = mat
 	return mat
 
 

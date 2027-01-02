@@ -18,7 +18,8 @@
 ## Arte
 
 - **Icono, fondo procedural del menú, ilustración vectorial de David y Goliat y rótulos:** creación propia del proyecto (código, SVG y shaders).
-- **Personajes, escenarios, cinemáticas y HUD (Prólogo y Acto I):** David, Goliat, Samuel, las ovejas, el corderito, el lobo, el valle de Ela, La Pradera, el arroyo, el puente, el redil y el sello de barro están generados por código con primitivas y materiales procedurales de Godot, con shaders propios (`shaders/stylized.gdshader`, `shaders/water.gdshader`). No se han usado modelos, texturas ni ilustraciones de terceros en esta entrega.
+- **Personajes y escenarios 3D (Hito 3):** David, Goliat, Samuel, las ovejas, el corderito, el lobo, el valle de Ela, La Pradera, el arroyo, el puente, el redil y el campamento están **esculpidos por código** con `scripts/game/sculpt_kit.gd` y `scripts/game/world_props.gd` (volúmenes de loft, arcos, tubos, esferas deformadas, mechones de pelo, pliegues de tela y motivos decorativos) y animados proceduralmente. No se han usado modelos, texturas, animaciones ni ilustraciones de terceros en esta entrega.
+- **Shaders propios:** `shaders/stylized.gdshader` (toon con bandas, rim cálido/frío, patrones y brillo), `shaders/stylized_cloth.gdshader` (tela a doble cara), `shaders/outline.gdshader` (contorno de tinta), `shaders/water.gdshader` (arroyo animado con corriente, espuma y destellos), `shaders/vignette.gdshader` (viñeta) y `shaders/menu_backdrop.gdshader`.
 - **Estilo:** estilizado pictórico/*toon* deliberado, no fotorrealista. Los recursos externos (CC0 u otros) se registrarán aquí con autor, origen y licencia antes de entrar al repositorio.
 
 ## Audio

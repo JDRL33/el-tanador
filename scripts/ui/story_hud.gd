@@ -305,6 +305,18 @@ func _build() -> void:
 	add_child(_root)
 	_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
+	# Soft cinematic vignette drawn behind every HUD widget.
+	var vignette := ColorRect.new()
+	vignette.name = "Vignette"
+	vignette.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	vignette.color = Color.WHITE
+	var vignette_material := ShaderMaterial.new()
+	vignette_material.shader = preload("res://shaders/vignette.gdshader")
+	vignette_material.set_shader_parameter("strength", 0.34)
+	vignette.material = vignette_material
+	_root.add_child(vignette)
+	vignette.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
 	_gameplay = Control.new()
 	_gameplay.name = "GameplayHud"
 	_gameplay.mouse_filter = Control.MOUSE_FILTER_IGNORE

@@ -95,26 +95,91 @@ func test_prologue_builds_third_person_story_scene() -> void:
 	assert_eq(String(prologue.call("debug_state_name")), "playing", "se reanuda la partida")
 
 
-func test_prologue_charged_aim_assist_hits_forehead() -> void:
+func test_prologue_guarded_forehead_and_body_hits_are_deflected() -> void:
 	_set_checkpoint(StoryState.SCENE_PROLOGUE, 0)
 	var prologue := _spawn(PROLOGUE_SCENE)
 	var player := prologue.get_node("Player")
 	var goliath := prologue.get_node("Goliath")
-	# The opening cinematic is deferred; aiming works directly on the scene.
+	assert_false(goliath.is_forehead_exposed(), "Goliat empieza con la guardia alta")
+	# Fully charged, guided shot while guarded: the stone is turned aside.
 	_aim_player_at(player, goliath.get_weak_point_position())
 	assert_true(bool(prologue.call("_is_aiming_near_forehead")), "la frente entra en el cono de puntería")
 	prologue.call("_on_sling_released", 1.0)
 	assert_eq(int(prologue.get("_stones")), 4, "lanzar consume una piedra")
 	var active: Dictionary = prologue.get("_active_stone")
-	assert_false(active.is_empty(), "la piedra está en vuelo")
-	var steps := 0
-	while not (prologue.get("_active_stone") as Dictionary).is_empty() and steps < 150:
-		prologue.call("_step_active_stone", 1.0 / 60.0)
-		steps += 1
-	assert_true((prologue.get("_active_stone") as Dictionary).is_empty(), "la piedra termina su vuelo")
-	assert_eq(goliath.hp, 60, "el impacto guiado en la frente inflige 40 de daño")
-	assert_eq(goliath.phase, 2, "Goliat pasa a la fase 2")
-	assert_true(bool(player.sling_available), "la honda vuelve a estar disponible")
+	assert_false(bool(active.get("locked", true)), "la piedra no se guía contra la guardia")
+	_fly_active_stone(prologue)
+	assert_eq(goliath.hp, 100, "un impacto en la frente protegida no hace daño")
+	assert_true(goliath.is_alive(), "Goliat sigue en pie")
+	assert_eq(String(prologue.call("debug_state_name")), "playing", "el combate continúa")
+	# Armour and shield hits never damage either.
+	var body_result: Dictionary = goliath.apply_stone_hit("body")
+	assert_eq(int(body_result["damage"]), 0, "la coraza rechaza la piedra")
+	var shield_result: Dictionary = goliath.apply_stone_hit("shield")
+	assert_eq(int(shield_result["damage"]), 0, "el escudo desvía la piedra")
+	assert_eq(goliath.hp, 100, "la vitalidad de Goliat no baja con golpes no letales")
+	assert_false(bool(body_result.get("defeated", true)), "el cuerpo no lo derrota")
+
+
+func test_prologue_single_exposed_forehead_hit_wins() -> void:
+	_set_checkpoint(StoryState.SCENE_PROLOGUE, 0)
+	var prologue := _spawn(PROLOGUE_SCENE)
+	var player := prologue.get_node("Player")
+	var goliath := prologue.get_node("Goliath")
+	# A weak, under-charged shot does not lock on, even when the guard is open.
+	goliath.debug_force_exposed(true)
+	_aim_player_at(player, goliath.get_weak_point_position())
+	prologue.call("_on_sling_released", 0.3)
+	var weak: Dictionary = prologue.get("_active_stone")
+	assert_false(bool(weak.get("locked", true)), "una carga insuficiente no fija el blanco")
+	_fly_active_stone(prologue)
+	assert_true(goliath.is_alive(), "el tiro flojo no derriba a Goliat")
+	# A fully charged, guided shot to the exposed forehead is lethal: one stone.
+	goliath.debug_force_exposed(true)
+	_aim_player_at(player, goliath.get_weak_point_position())
+	prologue.call("_on_sling_released", 1.0)
+	var aimed: Dictionary = prologue.get("_active_stone")
+	assert_true(bool(aimed.get("locked", false)), "la carga completa fija la frente descubierta")
+	_fly_active_stone(prologue)
+	assert_eq(goliath.hp, 0, "un solo hondazo en la frente descubierta derriba a Goliat")
+	assert_eq(String(prologue.call("debug_state_name")), "victory", "la victoria se desata de inmediato")
+	assert_eq(int(goliath.state), 6, "Goliat queda derrotado")
+	assert_true(bool(prologue.get("_in_cinematic")), "arranca la cinemática de victoria")
+
+
+func test_goliath_phases_escalate_and_guard_opens_on_recovery() -> void:
+	_set_checkpoint(StoryState.SCENE_PROLOGUE, 0)
+	var prologue := _spawn(PROLOGUE_SCENE)
+	var goliath := prologue.get_node("Goliath")
+	# Phases escalate with the duration of the duel.
+	goliath.debug_set_fight_time(float(goliath.PHASE_TIMES[0]) - 1.0)
+	assert_eq(goliath.phase, 1, "fase 1 antes del primer umbral")
+	goliath.debug_set_fight_time(float(goliath.PHASE_TIMES[0]) + 0.1)
+	assert_eq(goliath.phase, 2, "fase 2 al superar el primer umbral")
+	goliath.debug_set_fight_time(float(goliath.PHASE_TIMES[1]) + 0.1)
+	assert_eq(goliath.phase, 3, "fase 3 al superar el segundo umbral")
+	# Recovering from a full attack string opens the guard; combos do not.
+	goliath.active = true
+	goliath.set("current_attack", "slam")
+	goliath.call("_enter_recover")
+	assert_true(goliath.is_forehead_exposed(), "la frente queda expuesta al recuperarse")
+	assert_true(float(goliath.get("_recover_duration")) >= 0.7, "la ventana de fase 3 sigue siendo aprovechable")
+	goliath.call("_end_recover")
+	assert_true(goliath.is_forehead_exposed(), "la guardia sigue abierta durante el breve margen")
+	goliath.call("_physics_process", 0.2)
+	assert_false(goliath.is_forehead_exposed(), "la guardia se cierra al agotarse el margen")
+	# Combo chain: short recovery, guard stays up.
+	goliath.set("fight_time", 1.0)
+	goliath.call("_tick_phase")
+	goliath.set("state", 1)
+	goliath.set("current_attack", "slam")
+	(goliath.get("_combo_queue") as Array).append("sweep")
+	goliath.call("_enter_recover")
+	assert_false(goliath.is_forehead_exposed(), "entre golpes de combo no hay ventana")
+	assert_true(float(goliath.get("_recover_duration")) < 0.4, "la recuperación del combo es muy corta")
+	goliath.call("_end_recover")
+	assert_eq(int(goliath.get("state")), 2, "el combo encadena directamente el siguiente ataque")
+	assert_eq(String(goliath.current_attack), "sweep", "el siguiente ataque del combo es el zarpazo")
 
 
 func test_act1_stage0_flock_tutorial_advances_to_stage1() -> void:
@@ -288,6 +353,13 @@ func test_narrator_lines_have_voice_audio() -> void:
 
 
 # --- Helpers ----------------------------------------------------------------
+
+func _fly_active_stone(prologue: Node) -> void:
+	var steps := 0
+	while not (prologue.get("_active_stone") as Dictionary).is_empty() and steps < 200:
+		prologue.call("_step_active_stone", 1.0 / 60.0)
+		steps += 1
+
 
 func _aim_player_at(player: Node3D, target: Vector3) -> void:
 	player.set("_aim_blend", 1.0)

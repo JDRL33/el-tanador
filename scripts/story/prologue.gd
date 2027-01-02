@@ -13,9 +13,9 @@ const HudScript := preload("res://scripts/ui/story_hud.gd")
 const MAX_STONES := 5
 const STONE_RADIUS := 0.12
 const GRAVITY := 9.8
-const CHARGE_LOCK_THRESHOLD := 0.5
-const AIM_CONE_TOUCH_DEG := 10.5
-const AIM_CONE_DESKTOP_DEG := 7.5
+const CHARGE_LOCK_THRESHOLD := 0.72
+const AIM_CONE_TOUCH_DEG := 9.0
+const AIM_CONE_DESKTOP_DEG := 6.0
 const PLAYER_HIT_RADIUS := 0.35
 const ARENA_CENTER := Vector3.ZERO
 const PLAYER_SPAWN := Vector3(0.0, 0.0, 5.6)
@@ -150,6 +150,7 @@ func _build_goliath() -> void:
 	_goliath.attack_finished.connect(_on_attack_finished)
 	_goliath.damaged.connect(_on_goliath_damaged)
 	_goliath.phase_changed.connect(_on_goliath_phase_changed)
+	_goliath.exposed_changed.connect(_on_goliath_exposed_changed)
 	_goliath.defeated.connect(_on_goliath_defeated)
 
 
@@ -191,8 +192,7 @@ func _play_opening() -> void:
 	_goliath.active = true
 	_player.capture_pointer()
 	_hud.set_reticle_visible(true)
-	var toast_text := "Mantén HONDA para apuntar y cargar. Suelta para lanzar." if _touch_mode else "Mantén clic o Espacio para apuntar y cargar. Suelta para lanzar."
-	_hud.show_toast(toast_text, 4.0)
+	_hud.show_toast("Un solo tiro a la frente. Carga al máximo y suelta cuando Goliat baje la guardia.", 4.2)
 
 
 func _set_arena_label_visible(value: bool) -> void:
@@ -368,15 +368,18 @@ func _physics_process(delta: float) -> void:
 
 func _update_objective() -> void:
 	var kicker := "PRÓLOGO · EL VALLE DE ELA"
-	var text := "Apunta a la frente de Goliat y lanza la honda"
+	var text := ""
 	if _stones <= 0 and _active_stone.is_empty():
 		text = "Sin piedras · Vuelve al arroyo"
+	elif _goliath.is_forehead_exposed():
+		if _touch_mode:
+			text = "¡Frente descubierta!  Apunta, carga HONDA al máximo y suelta"
+		else:
+			text = "¡Frente descubierta!  Apunta, carga al máximo y suelta"
 	elif _goliath.phase >= 2:
-		text = "Apunta a la frente de Goliat · El arroyo recarga tus piedras"
-	elif _touch_mode:
-		text = "Mantén HONDA, apunta a la frente y suelta"
+		text = "Goliat arrecia · Esquiva sus combos y espera a que baje la guardia"
 	else:
-		text = "Mantén clic o Espacio, apunta a la frente y suelta"
+		text = "Goliat protege su frente · Esquiva y espera tu momento"
 	_hud.set_objective(kicker, text)
 
 
@@ -390,7 +393,8 @@ func _is_aiming_near_forehead() -> bool:
 
 func _update_reticle_and_dash() -> void:
 	var charge_value: float = _player.charge_ratio if _player.charging else 0.0
-	var near := _is_aiming_near_forehead()
+	var exposed: bool = _goliath != null and _goliath.is_forehead_exposed()
+	var near := _is_aiming_near_forehead() and exposed
 	var locked: bool = near and charge_value >= CHARGE_LOCK_THRESHOLD and bool(_player.sling_available) and _active_stone.is_empty()
 	_hud.set_reticle(charge_value, near, locked)
 	_hud.set_dash_ready(_player.is_dash_ready())
@@ -428,10 +432,13 @@ func _on_sling_released(charge_value: float) -> void:
 	var spawn := throw_origin + aim_dir * 0.35
 	var velocity := Vector3.ZERO
 	var locked := false
-	if clamped_charge >= CHARGE_LOCK_THRESHOLD and _goliath.is_alive():
+	if _goliath.is_alive():
 		var weak_point: Vector3 = _goliath.get_weak_point_position()
 		var cone := AIM_CONE_TOUCH_DEG if _touch_mode else AIM_CONE_DESKTOP_DEG
-		if Ballistics.aim_angle_degrees(origin, aim_dir, weak_point) <= cone:
+		var in_cone := Ballistics.aim_angle_degrees(origin, aim_dir, weak_point) <= cone
+		if in_cone and clamped_charge < CHARGE_LOCK_THRESHOLD and _goliath.is_forehead_exposed():
+			_hud.show_toast("Carga la honda al máximo: la mira debe volverse dorada", 1.5)
+		if clamped_charge >= CHARGE_LOCK_THRESHOLD and in_cone and _goliath.is_forehead_exposed():
 			locked = true
 			velocity = Ballistics.solve_velocity_to_target(spawn, weak_point, speed, GRAVITY)
 	if not locked:
@@ -469,11 +476,17 @@ func _step_active_stone(delta: float) -> void:
 
 	var hit_kind := ""
 	var hit_position := Vector3.ZERO
+	# A guided stone thrown at the exposed forehead flies true to the mark:
+	# armour, shield and shoulder zones cannot intercept it mid-flight.
+	var guided_open: bool = bool(_active_stone.get("locked", false)) and _goliath.is_forehead_exposed()
 	for zone in _goliath.get_hit_zones():
+		var zone_kind := String(zone.get("kind", ""))
+		if guided_open and zone_kind != "forehead":
+			continue
 		var center: Vector3 = zone["center"]
 		var radius: float = float(zone["radius"])
 		if Ballistics.distance_point_to_segment(center, previous, current) <= radius + STONE_RADIUS:
-			hit_kind = String(zone["kind"])
+			hit_kind = zone_kind
 			hit_position = Ballistics.closest_point_on_segment(center, previous, current)
 			break
 	if hit_kind == "" and current.y <= STONE_RADIUS:
@@ -504,23 +517,26 @@ func _resolve_stone(kind: String, hit_position: Vector3) -> void:
 
 	_spawn_impact_spark(hit_position, kind)
 	var result: Dictionary = _goliath.apply_stone_hit(kind)
+	if bool(result.get("defeated", false)):
+		# apply_stone_hit already triggered the victory sequence via `defeated`.
+		_hud.flash_hit_marker(Color("ffd36b"), 0.4)
+		_player.add_camera_shake(0.26, 0.28)
+		Audio.play_sfx("stone_hit_heavy", 0.0, 0.9)
+		_refresh_sling_availability()
+		return
 	match kind:
 		"forehead":
-			_hud.flash_hit_marker(Color("ffd36b"), 0.32)
-			_player.add_camera_shake(0.22, 0.22)
-			Audio.play_sfx("stone_hit_heavy", 0.0, 1.0)
-			if bool(result["defeated"]):
-				_hud.show_toast("¡La piedra alcanza su frente! Goliat cae.", 2.2)
-			else:
-				_hud.show_toast("¡En la frente!  −%d" % int(result["damage"]), 1.4)
-		"body":
-			_hud.flash_hit_marker(Color("fff2dc"), 0.22)
+			_hud.flash_hit_marker(Color("fff2dc"), 0.2)
 			Audio.play_sfx("stone_hit_armor", 0.0, 1.0)
-			_hud.show_toast("¡Armadura!  −%d" % int(result["damage"]), 1.3)
+			_hud.show_toast("Goliat cubre su frente: la piedra rebota", 1.3)
+		"body":
+			_hud.flash_hit_marker(Color("fff2dc"), 0.18)
+			Audio.play_sfx("stone_hit_armor", 0.0, 1.0)
+			_hud.show_toast("La coraza rechaza la piedra", 1.2)
 		"shield":
 			_hud.flash_hit_marker(Color(0.85, 0.86, 0.92, 0.9), 0.16)
 			Audio.play_sfx("shield_ting", 0.0, 1.0)
-			_hud.show_toast("El escudo lo protege", 1.2)
+			_hud.show_toast("El escudo desvía la piedra", 1.2)
 	_refresh_sling_availability()
 
 
@@ -567,9 +583,16 @@ func _on_goliath_phase_changed(phase_value: int) -> void:
 	if _state != BattleState.PLAYING:
 		return
 	if phase_value == 2:
-		_hud.show_toast("¡Goliat entra en FURIA!", 1.6)
+		_hud.show_toast("¡Goliat arrecia!  Fase 2: combos más largos", 1.8)
 	elif phase_value == 3:
-		_hud.show_toast("¡Goliat está DESESPERADO!", 1.6)
+		_hud.show_toast("¡Goliat entra en DESESPERACIÓN!  Fase 3", 1.8)
+
+
+func _on_goliath_exposed_changed(is_open: bool) -> void:
+	if _state != BattleState.PLAYING or _paused or _in_cinematic:
+		return
+	if is_open:
+		Audio.play_sfx("pen_bell", -7.0, 1.18)
 
 
 func _on_attack_telegraphed(attack_name: String, data: Dictionary) -> void:
@@ -779,8 +802,9 @@ func debug_force_victory(immediate: bool = false) -> void:
 	_debug_fast_forward = immediate
 	if _in_cinematic and _cinematic.is_playing():
 		_cinematic.skip()
+	_goliath.debug_force_exposed(true)
 	var guard := 0
-	while _state == BattleState.PLAYING and guard < 6:
+	while _state == BattleState.PLAYING and guard < 3:
 		_goliath.apply_stone_hit("forehead")
 		guard += 1
 	if immediate and _state == BattleState.VICTORY:
